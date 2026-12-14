@@ -133,7 +133,7 @@ export function Projects() {
                 }}
               >
                 <motion.div
-                  className={project.frame === "phone" ? "stage-visual is-phone" : "stage-visual"}
+                  className={project.frame === "phone" ? "stage-visual slide-card is-phone" : "stage-visual slide-card"}
                   initial={reduced ? false : { x: dir * 48, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -143,7 +143,6 @@ export function Projects() {
                     if (layer) layer.style.transform = "";
                   }}
                 >
-                  <span className="device-glow" aria-hidden="true" />
                   <div className="stage-rig">
                     <div className="tilt-layer">
                       <Device project={project} priority={safe === 0} />
