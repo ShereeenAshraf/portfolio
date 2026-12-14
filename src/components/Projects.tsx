@@ -65,7 +65,6 @@ export function Projects() {
       stages.forEach((stage, index) => {
         const rig = stage.querySelector(".stage-rig");
         if (!(rig instanceof HTMLElement)) return;
-        const flip = index % 2 === 1;
         const grid = stage.querySelector(".stage-grid");
         if (grid instanceof HTMLElement) {
           const fade = gsap.timeline({
@@ -86,12 +85,12 @@ export function Projects() {
         }
         gsap.fromTo(
           rig,
-          { y: 130, scale: 0.7, rotateX: 18, rotateY: flip ? -50 : 50 },
+          { y: 70, scale: 0.86, rotateX: 14, rotateY: 28 },
           {
             y: 0,
             scale: 1,
-            rotateX: 2,
-            rotateY: flip ? -4 : 4,
+            rotateX: 8,
+            rotateY: 18,
             ease: "none",
             scrollTrigger: {
               trigger: stage,
@@ -144,9 +143,6 @@ export function Projects() {
       </div>
       {visible.length > 0 ? (
         <div className={inView ? "showcase-meter is-on" : "showcase-meter"}>
-          <div className="rail" aria-hidden="true">
-            <span style={{ height: `${(Math.min(active + 1, visible.length) / visible.length) * 100}%` }} />
-          </div>
           <p className="showcase-progress">
             <span aria-hidden="true">{current}</span>
             <span className="progress-slash" aria-hidden="true">
@@ -157,11 +153,14 @@ export function Projects() {
               Project {active + 1} of {visible.length}
             </span>
           </p>
+          <div className="rail" aria-hidden="true">
+            <span style={{ height: `${(Math.min(active + 1, visible.length) / visible.length) * 100}%` }} />
+          </div>
         </div>
       ) : null}
       <div className="stages">
         {visible.map((project, index) => (
-          <article className={index % 2 ? "stage is-flip" : "stage"} key={project.id}>
+          <article className="stage" key={project.id}>
             <div className="stage-pin">
               <Constellation variant="stage" />
               <div className="wrap stage-grid">
@@ -172,8 +171,8 @@ export function Projects() {
                   </div>
                 </div>
                 <div className="stage-copy">
-                  <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
                   <p className="stage-label">{project.label}</p>
+                  <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
                   <Badges project={project} />
                   <h3>{project.title}</h3>
                   <p>{project.line}</p>
@@ -204,7 +203,12 @@ function Device({ project, priority }: { project: Project; priority: boolean }) 
         {laptop ? <div className="device-base" aria-hidden="true" /> : null}
       </div>
       <div className="device-reflect" aria-hidden="true">
-        <Screen project={project} priority={false} />
+        <div className={laptop ? "device device-laptop" : "device device-phone"}>
+          <div className="device-screen">
+            <Screen project={project} priority={false} />
+          </div>
+          {laptop ? <div className="device-base" aria-hidden="true" /> : null}
+        </div>
       </div>
     </div>
   );

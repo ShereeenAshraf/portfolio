@@ -15,7 +15,7 @@ export function Experience() {
 
   return (
     <section id="experience" className="journey" aria-labelledby="experience-heading">
-      <Constellation variant="stage" />
+      <Constellation variant="right" />
       <div className="wrap journey-layout">
         <header className="journey-intro">
           <p className="kicker">Experience</p>

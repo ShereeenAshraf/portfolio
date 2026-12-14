@@ -1,50 +1,65 @@
 import { useState } from "react";
 import { languages } from "../content.ts";
+import { Constellation } from "./Constellation.tsx";
 
 type Group = "Frontend" | "AI & Tools" | "Backend";
 
-const nodes: { id: string; label: string; group: Group; x: number; y: number }[] = [
-  { id: "html", label: "HTML", group: "Frontend", x: 38, y: 22 },
-  { id: "css", label: "CSS", group: "Frontend", x: 54, y: 16 },
-  { id: "js", label: "JavaScript", group: "Frontend", x: 72, y: 20 },
-  { id: "ts", label: "TypeScript", group: "Frontend", x: 86, y: 34 },
-  { id: "react", label: "React", group: "Frontend", x: 48, y: 38 },
-  { id: "rn", label: "React Native", group: "Frontend", x: 66, y: 46 },
-  { id: "redux", label: "Redux", group: "Frontend", x: 36, y: 52 },
-  { id: "context", label: "Context API", group: "Frontend", x: 82, y: 54 },
-  { id: "zustand", label: "Zustand", group: "Frontend", x: 58, y: 64 },
-  { id: "rest", label: "REST APIs", group: "Frontend", x: 74, y: 74 },
-  { id: "cursor", label: "Cursor", group: "AI & Tools", x: 28, y: 70 },
-  { id: "figma", label: "Figma", group: "AI & Tools", x: 46, y: 82 },
-  { id: "git", label: "Git", group: "AI & Tools", x: 88, y: 78 },
-  { id: "android", label: "Android Studio", group: "AI & Tools", x: 22, y: 42 },
-  { id: "agents", label: "AI agents", group: "AI & Tools", x: 62, y: 90 },
-  { id: "python", label: "Python", group: "Backend", x: 40, y: 58 },
-  { id: "django", label: "Django", group: "Backend", x: 78, y: 62 },
-  { id: "sql", label: "SQL", group: "Backend", x: 30, y: 86 },
-  { id: "mongo", label: "MongoDB", group: "Backend", x: 92, y: 48 },
+type Skill = {
+  id: string;
+  label: string;
+  group: Group;
+  home: { x: number; y: number } | null;
+  spot: { x: number; y: number };
+};
+
+const nodes: Skill[] = [
+  { id: "html", label: "HTML", group: "Frontend", home: null, spot: { x: 18, y: 22 } },
+  { id: "css", label: "CSS", group: "Frontend", home: { x: 24, y: 22 }, spot: { x: 40, y: 16 } },
+  { id: "js", label: "JavaScript", group: "Frontend", home: { x: 72, y: 24 }, spot: { x: 64, y: 22 } },
+  { id: "ts", label: "TypeScript", group: "Frontend", home: { x: 48, y: 16 }, spot: { x: 86, y: 30 } },
+  { id: "react", label: "React", group: "Frontend", home: { x: 42, y: 46 }, spot: { x: 34, y: 46 } },
+  { id: "rn", label: "React Native", group: "Frontend", home: { x: 68, y: 52 }, spot: { x: 60, y: 50 } },
+  { id: "redux", label: "Redux", group: "Frontend", home: null, spot: { x: 16, y: 68 } },
+  { id: "context", label: "Context API", group: "Frontend", home: null, spot: { x: 46, y: 74 } },
+  { id: "zustand", label: "Zustand", group: "Frontend", home: null, spot: { x: 72, y: 76 } },
+  { id: "rest", label: "REST APIs", group: "Frontend", home: null, spot: { x: 88, y: 56 } },
+  { id: "cursor", label: "Cursor", group: "AI & Tools", home: { x: 16, y: 50 }, spot: { x: 22, y: 28 } },
+  { id: "figma", label: "Figma", group: "AI & Tools", home: { x: 50, y: 78 }, spot: { x: 48, y: 62 } },
+  { id: "git", label: "Git", group: "AI & Tools", home: { x: 88, y: 42 }, spot: { x: 78, y: 30 } },
+  { id: "android", label: "Android Studio", group: "AI & Tools", home: null, spot: { x: 24, y: 72 } },
+  { id: "agents", label: "AI agents", group: "AI & Tools", home: null, spot: { x: 70, y: 74 } },
+  { id: "python", label: "Python", group: "Backend", home: { x: 28, y: 74 }, spot: { x: 28, y: 36 } },
+  { id: "django", label: "Django", group: "Backend", home: { x: 78, y: 74 }, spot: { x: 62, y: 58 } },
+  { id: "sql", label: "SQL", group: "Backend", home: null, spot: { x: 36, y: 74 } },
+  { id: "mongo", label: "MongoDB", group: "Backend", home: null, spot: { x: 78, y: 32 } },
 ];
 
 const links: [string, string][] = [
-  ["html", "css"],
-  ["css", "js"],
-  ["js", "ts"],
+  ["css", "ts"],
+  ["ts", "js"],
   ["js", "react"],
   ["ts", "react"],
   ["react", "rn"],
-  ["react", "redux"],
-  ["react", "context"],
-  ["rn", "zustand"],
-  ["zustand", "rest"],
-  ["redux", "python"],
-  ["python", "django"],
-  ["django", "sql"],
-  ["ts", "mongo"],
+  ["react", "cursor"],
+  ["react", "python"],
+  ["python", "figma"],
+  ["figma", "django"],
+  ["rn", "git"],
+  ["django", "git"],
+  ["html", "css"],
+  ["css", "react"],
+  ["redux", "react"],
+  ["context", "react"],
+  ["zustand", "rn"],
+  ["rest", "zustand"],
   ["cursor", "figma"],
   ["figma", "agents"],
-  ["git", "django"],
-  ["android", "rn"],
-  ["cursor", "react"],
+  ["android", "cursor"],
+  ["git", "agents"],
+  ["python", "django"],
+  ["python", "sql"],
+  ["django", "mongo"],
+  ["sql", "django"],
 ];
 
 const groups: Group[] = ["Frontend", "AI & Tools", "Backend"];
@@ -52,20 +67,17 @@ const groups: Group[] = ["Frontend", "AI & Tools", "Backend"];
 export function Skills() {
   const [filter, setFilter] = useState<Group | null>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const active = new Set(
-    nodes.filter((node) => filter === null || node.group === filter).map((node) => node.id),
-  );
-  if (hover) {
-    active.add(hover);
-    for (const [a, b] of links) {
-      if (a === hover) active.add(b);
-      if (b === hover) active.add(a);
-    }
-  }
-  const byId = Object.fromEntries(nodes.map((node) => [node.id, node]));
+  const visible = nodes.filter((node) => (filter ? node.group === filter : node.home));
+  const placed = visible.map((node) => ({
+    ...node,
+    point: filter ? node.spot : node.home,
+  }));
+  const byId = Object.fromEntries(placed.map((node) => [node.id, node]));
+  const hot = hover ?? (filter ? placed[0]?.id : "react");
 
   return (
     <section id="skills" className="skill-map" aria-labelledby="skills-heading">
+      <Constellation variant="right" />
       <div className="wrap skill-layout">
         <div className="skill-copy">
           <p className="kicker">Skills</p>
@@ -81,7 +93,7 @@ export function Skills() {
                 role="tab"
                 aria-selected={filter === group}
                 className={filter === group ? "is-on" : ""}
-                onClick={() => setFilter(group)}
+                onClick={() => setFilter((current) => (current === group ? null : group))}
               >
                 {group}
               </button>
@@ -89,12 +101,12 @@ export function Skills() {
           </div>
         </div>
         <div className="skill-field">
-          <svg className="skill-lines" viewBox="0 0 100 100" aria-hidden="true">
+          <svg className="skill-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {links.map(([a, b]) => {
-              const from = byId[a];
-              const to = byId[b];
+              const from = byId[a]?.point;
+              const to = byId[b]?.point;
               if (!from || !to) return null;
-              const lit = active.has(a) && active.has(b);
+              const lit = a === hot || b === hot;
               return (
                 <line
                   key={`${a}-${b}`}
@@ -107,20 +119,22 @@ export function Skills() {
               );
             })}
           </svg>
-          {nodes.map((node) => (
-            <button
-              key={node.id}
-              type="button"
-              className={active.has(node.id) ? "skill-node is-on" : "skill-node"}
-              style={{ left: `${node.x}%`, top: `${node.y}%` }}
-              onMouseEnter={() => setHover(node.id)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(node.id)}
-              onBlur={() => setHover(null)}
-            >
-              {node.label}
-            </button>
-          ))}
+          {placed.map((node) =>
+            node.point ? (
+              <button
+                key={node.id}
+                type="button"
+                className={node.id === hot ? "skill-node is-on is-hot" : "skill-node is-on"}
+                style={{ left: `${node.point.x}%`, top: `${node.point.y}%` }}
+                onMouseEnter={() => setHover(node.id)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={() => setHover(node.id)}
+                onBlur={() => setHover(null)}
+              >
+                {node.label}
+              </button>
+            ) : null,
+          )}
         </div>
       </div>
     </section>

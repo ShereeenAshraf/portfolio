@@ -13,7 +13,7 @@ type Node = {
 
 type Pulse = { a: number; b: number; t: number };
 
-export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage" }) {
+export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage" | "right" | "field" }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
 
@@ -33,6 +33,8 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
     const pulses: Pulse[] = [];
     const pointer = { x: -9999, y: -9999 };
     const hero = variant === "hero";
+    const right = variant === "right";
+    const field = variant === "field";
 
     const resize = () => {
       const rect = parent.getBoundingClientRect();
@@ -46,9 +48,15 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const count = hero
         ? Math.round(Math.min(168, Math.max(120, width / 9)))
-        : Math.round(Math.min(96, Math.max(70, width / 16)));
+        : right || field
+          ? Math.round(Math.min(170, Math.max(128, width / 8)))
+          : Math.round(Math.min(120, Math.max(90, width / 12)));
       nodes = Array.from({ length: count }, () => {
-        const x = hero ? width * (0.5 + Math.random() * 0.5) : Math.random() * width;
+        const x = hero
+          ? width * (0.5 + Math.random() * 0.5)
+          : right
+            ? width * (0.36 + Math.random() * 0.64)
+            : Math.random() * width;
         return {
           x,
           y: Math.random() * height,
@@ -66,7 +74,7 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
       ctx.clearRect(0, 0, width, height);
       const parallaxX = pointer.x < 0 ? 0 : (pointer.x - width / 2) * 0.018;
       const parallaxY = pointer.y < 0 ? 0 : (pointer.y - height / 2) * 0.018;
-      const reach = hero ? 128 : 118;
+      const reach = hero ? 128 : right || field ? 136 : 124;
 
       if (!reduced) {
         for (const node of nodes) {
@@ -83,6 +91,7 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
           node.vy *= 0.992;
           if (node.x < 0 || node.x > width) node.vx *= -1;
           if (hero && node.x < width * 0.48) node.vx = Math.abs(node.vx) + 0.05;
+          if (right && node.x < width * 0.34) node.vx = Math.abs(node.vx) + 0.045;
           if (node.y < 0 || node.y > height) node.vy *= -1;
           node.x = Math.max(0, Math.min(width, node.x));
           node.y = Math.max(0, Math.min(height, node.y));
@@ -109,8 +118,9 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
           if (d > reach) continue;
           const edge = Math.min(a.x, b.x) / width;
           if (hero && edge < 0.46) continue;
-          const fade = hero ? Math.min(1, (edge - 0.46) / 0.18) : 1;
-          const alpha = (0.35 - (d / reach) * 0.2) * fade;
+          if (right && edge < 0.3) continue;
+          const fade = hero ? Math.min(1, (edge - 0.46) / 0.18) : right ? Math.min(1, (edge - 0.3) / 0.16) : 1;
+          const alpha = ((hero ? 0.35 : 0.48) - (d / reach) * 0.18) * fade;
           ctx.strokeStyle = `rgba(244, 220, 226, ${alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();

@@ -1,10 +1,12 @@
 import { profile } from "../content.ts";
+import { Constellation } from "./Constellation.tsx";
 
 const whatsapp = "https://wa.me/201006751795";
 
 export function Contact() {
   return (
     <section id="contact" className="contact-stage" aria-labelledby="contact-heading">
+      <Constellation variant="field" />
       <div className="contact-glass">
         <p className="kicker">Contact</p>
         <h2 id="contact-heading">Let's build something beautiful.</h2>
