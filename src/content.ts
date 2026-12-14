@@ -4,6 +4,7 @@ export type Project = {
   id: string;
   title: string;
   summary: string;
+  line: string;
   tags: readonly string[];
   category: Category;
   href?: string;
@@ -12,6 +13,7 @@ export type Project = {
   featured?: boolean;
   confidential?: boolean;
   mock?: "medical" | "mobile";
+  frame: "laptop" | "phone";
 };
 
 export const profile = {
@@ -93,7 +95,9 @@ export const projects: readonly Project[] = [
     title: "Expertex AI web platform",
     summary:
       "Part of the front-end team on Expertex AI, a web platform for AI product photography and video ads. The interface is React and TypeScript. The code is private.",
+    line: "Team front-end for the Expertex AI web platform.",
     tags: ["React", "TypeScript", "Figma"],
+    frame: "laptop",
     category: "Web",
     href: profile.expertex,
     linkLabel: "Visit Expertex",
@@ -105,7 +109,9 @@ export const projects: readonly Project[] = [
     title: "AI Medical Assistant",
     summary:
       "Contributing on the team building a React Native chat app. People upload lab results, X-rays, prescriptions, or medical reports, and an AI assistant reviews them and offers guidance.",
+    line: "Confidential React Native chat app for medical documents.",
     tags: ["React Native"],
+    frame: "phone",
     category: "Mobile",
     badges: ["Confidential, client project"],
     confidential: true,
@@ -116,7 +122,9 @@ export const projects: readonly Project[] = [
     title: "AI-powered mobile app",
     summary:
       "Contributing on the team building a React Native and Expo mobile application. It is in progress.",
+    line: "Confidential React Native app, still in progress.",
     tags: ["React Native", "Expo"],
+    frame: "phone",
     category: "Mobile",
     badges: ["Confidential, client project", "In progress"],
     confidential: true,
@@ -127,7 +135,9 @@ export const projects: readonly Project[] = [
     title: "RocketBreaker",
     summary:
       "Midnight Galaxy Rocket Breaker, an arcade game built with Expo and React Native. Steer a rocket, break falling rocks, and chase a best score.",
+    line: "An Expo arcade game: pilot a rocket and break rocks.",
     tags: ["React Native", "Expo"],
+    frame: "phone",
     category: "Mobile",
     href: "https://github.com/ShereeenAshraf/RocketBreaker",
     linkLabel: "View code on GitHub",
@@ -136,7 +146,9 @@ export const projects: readonly Project[] = [
     id: "restaurant",
     title: "Restaurant website",
     summary: "A restaurant website built with React and Bootstrap.",
+    line: "A restaurant website in React and Bootstrap.",
     tags: ["React", "Bootstrap"],
+    frame: "laptop",
     category: "Web",
     href: "https://github.com/ShereeenAshraf/Restrant_React",
     linkLabel: "View code on GitHub",
@@ -145,7 +157,9 @@ export const projects: readonly Project[] = [
     id: "prayer",
     title: "Prayer times",
     summary: "A React app that uses an API to display Islamic prayer times.",
+    line: "A React app that shows Islamic prayer times.",
     tags: ["React", "REST API"],
+    frame: "laptop",
     category: "Web",
     href: "https://github.com/ShereeenAshraf/React_Prayer_Api",
     linkLabel: "View code on GitHub",
@@ -154,7 +168,9 @@ export const projects: readonly Project[] = [
     id: "api",
     title: "E-commerce REST API",
     summary: "An e-commerce REST API built with Django.",
+    line: "A Django REST API for an e-commerce catalogue.",
     tags: ["Python", "Django", "REST API"],
+    frame: "laptop",
     category: "Backend",
     href: "https://github.com/ShereeenAshraf/Django_Ecommerce_API_Project",
     linkLabel: "View code on GitHub",
@@ -164,7 +180,9 @@ export const projects: readonly Project[] = [
     title: "Cake and coffee landing page",
     summary:
       "An animated landing page for a cake and coffee shop, built with HTML and CSS.",
+    line: "An animated landing page for a cake and coffee shop.",
     tags: ["HTML", "CSS"],
+    frame: "laptop",
     category: "Web",
     href: "https://github.com/ShereeenAshraf/cake-coffie_landing-page",
     linkLabel: "View code on GitHub",

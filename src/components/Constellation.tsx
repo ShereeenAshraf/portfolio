@@ -3,6 +3,19 @@ import { useEffect, useRef } from "react";
 
 type Node = { x: number; y: number; vx: number; vy: number };
 
+function accent() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim();
+  const hex = raw.replace("#", "");
+  if (hex.length === 6) {
+    return [
+      Number.parseInt(hex.slice(0, 2), 16),
+      Number.parseInt(hex.slice(2, 4), 16),
+      Number.parseInt(hex.slice(4, 6), 16),
+    ];
+  }
+  return [200, 169, 106];
+}
+
 export function Constellation() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
@@ -68,7 +81,8 @@ export function Constellation() {
           if (!a || !b) continue;
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < 140) {
-            ctx.strokeStyle = `rgba(184, 151, 90, ${0.28 * (1 - d / 140)})`;
+            const [gr, gg, gb] = accent();
+            ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, ${0.28 * (1 - d / 140)})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -78,7 +92,8 @@ export function Constellation() {
         }
       }
       for (const node of nodes) {
-        ctx.fillStyle = "rgba(200, 169, 106, 0.75)";
+        const [fr, fg, fb] = accent();
+        ctx.fillStyle = `rgba(${fr}, ${fg}, ${fb}, 0.8)`;
         ctx.beginPath();
         ctx.arc(node.x, node.y, 1.6, 0, Math.PI * 2);
         ctx.fill();

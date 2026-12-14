@@ -1,7 +1,5 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import expertex from "../assets/projects/expertex.jpg";
 import rocket from "../assets/projects/rocket.jpg";
 import restaurant from "../assets/projects/restaurant.jpg";
@@ -9,8 +7,6 @@ import prayer from "../assets/projects/prayer.jpg";
 import api from "../assets/projects/api.jpg";
 import cafe from "../assets/projects/cafe.jpg";
 import { filters, projects, type Project } from "../content.ts";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const images: Record<string, string> = {
   expertex,
@@ -35,89 +31,61 @@ export function Projects() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const visible = projects.filter((project) => filter === "All" || project.category === filter);
 
-  useEffect(() => {
-    if (reduced) return;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 1000px)", () => {
-      const track = document.querySelector<HTMLElement>(".work-track");
-      const pin = document.querySelector<HTMLElement>(".work-pin");
-      if (!track || !pin) return;
-      const tween = gsap.fromTo(
-        track,
-        { x: 0 },
-        {
-          x: () => -(track.scrollWidth - window.innerWidth + 32),
-          ease: "none",
-          scrollTrigger: {
-            trigger: pin,
-            start: "top top",
-            end: () => `+=${Math.max(track.scrollWidth - window.innerWidth, 1)}`,
-            pin: true,
-            scrub: 0.65,
-            invalidateOnRefresh: true,
-          },
-        },
-      );
-      gsap.utils.toArray<HTMLElement>(".h-card").forEach((card) => {
-        gsap.fromTo(
-          card,
-          { scale: 0.94 },
-          {
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: card,
-              containerAnimation: tween,
-              start: "left 80%",
-              end: "left 40%",
-              scrub: true,
-            },
-          },
-        );
-      });
-    });
-    return () => mm.revert();
-  }, [reduced, filter]);
-
   return (
-    <section id="work" aria-labelledby="work-heading">
-      <div className="work-pin">
-        <div className="wrap work-head">
-          <p className="kicker">Selected work</p>
-          <h2 id="work-heading">Projects</h2>
-          <p className="section-intro">
-            Team product work, and personal projects in public. Two mobile apps are client work: the titles are generic, and there are no screenshots or repositories.
-          </p>
-          <div className="filters" role="tablist" aria-label="Filter projects">
-            {filters.map((item) => (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={filter === item}
-                className={filter === item ? "is-on" : ""}
-                onClick={() => setFilter(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+    <section id="work" className="band" aria-labelledby="work-heading">
+      <div className="wrap">
+        <p className="kicker">Selected work</p>
+        <h2 id="work-heading">Projects</h2>
+        <p className="section-intro">
+          Team product work, and personal projects in public. Two mobile apps are client work: the titles are generic, and there are no screenshots or repositories.
+        </p>
+        <div className="filters" role="tablist" aria-label="Filter projects">
+          {filters.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={filter === item}
+              className={filter === item ? "is-on" : ""}
+              onClick={() => setFilter(item)}
+            >
+              {item}
+            </button>
+          ))}
         </div>
-        <div className="work-track" key={filter}>
+        <div className="case-list">
           {visible.map((project, index) => (
-            <Tilt key={project.id} disabled={!!reduced}>
-              <article className={project.featured ? "h-card is-feature" : "h-card"}>
-                <span className="h-num">{String(index + 1).padStart(2, "0")}</span>
-                <Visual project={project} priority={index === 0} />
-                <div className="project-copy">
-                  <Badges project={project} />
-                  <h3>{project.title}</h3>
-                  <p>{project.summary}</p>
-                  <Tags project={project} />
-                  <ProjectLink project={project} />
-                </div>
-              </article>
-            </Tilt>
+            <article className="case" key={project.id}>
+              <motion.div
+                className="case-visual"
+                initial={reduced ? false : { opacity: 0, x: index % 2 ? 28 : -28, scale: 0.97 }}
+                whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-8% 0px" }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <motion.div
+                  className="device-lift"
+                  whileHover={reduced ? undefined : { y: -8, rotate: index % 2 ? -0.5 : 0.5 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Device project={project} priority={index === 0} />
+                </motion.div>
+              </motion.div>
+              <motion.div
+                className="case-copy"
+                initial={reduced ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-8% 0px" }}
+                transition={{ duration: 0.65, delay: reduced ? 0 : 0.08 }}
+              >
+                <span className="case-num">{String(index + 1).padStart(2, "0")}</span>
+                <Badges project={project} />
+                <h3>{project.title}</h3>
+                <p>{project.line}</p>
+                <Tags project={project} />
+                <ProjectLink project={project} />
+              </motion.div>
+            </article>
           ))}
         </div>
       </div>
@@ -125,33 +93,37 @@ export function Projects() {
   );
 }
 
-function Visual({ project, priority = false }: { project: Project; priority?: boolean }) {
-  if (project.confidential && project.mock) {
+function Device({ project, priority }: { project: Project; priority: boolean }) {
+  if (project.confidential) {
     return (
-      <div className={`mock mock-${project.mock}`} aria-hidden="true">
-        <div className="phone">
-          <div className="phone-screen">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
+      <div className="device device-phone" aria-hidden="true">
+        <div className="device-screen device-screen-blur">
+          <span />
+          <span />
+          <span />
+          <span />
         </div>
       </div>
     );
   }
+
   const src = images[project.id];
   if (!src) return null;
+  const laptop = project.frame === "laptop";
+
   return (
-    <div className="shot">
-      <img
-        src={src}
-        alt={alts[project.id] ?? ""}
-        width={1400}
-        height={875}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-      />
+    <div className={laptop ? "device device-laptop" : "device device-phone"}>
+      <div className="device-screen">
+        <img
+          src={src}
+          alt={alts[project.id] ?? ""}
+          width={1400}
+          height={875}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+        />
+      </div>
+      {laptop ? <div className="device-base" aria-hidden="true" /> : null}
     </div>
   );
 }
@@ -184,35 +156,5 @@ function ProjectLink({ project }: { project: Project }) {
       {project.linkLabel}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
-  );
-}
-
-function Tilt({ children, disabled }: { children: ReactNode; disabled: boolean }) {
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const sx = useSpring(rx, { stiffness: 180, damping: 18 });
-  const sy = useSpring(ry, { stiffness: 180, damping: 18 });
-
-  const move = (event: MouseEvent<HTMLDivElement>) => {
-    if (disabled || !window.matchMedia("(pointer: fine)").matches) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - box.left) / box.width - 0.5;
-    const py = (event.clientY - box.top) / box.height - 0.5;
-    ry.set(px * 7);
-    rx.set(py * -7);
-  };
-
-  return (
-    <motion.div
-      className="tilt"
-      style={{ rotateX: disabled ? 0 : sx, rotateY: disabled ? 0 : sy }}
-      onMouseMove={move}
-      onMouseLeave={() => {
-        rx.set(0);
-        ry.set(0);
-      }}
-    >
-      {children}
-    </motion.div>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About.tsx";
 import { BackToTop } from "./components/BackToTop.tsx";
 import { Contact } from "./components/Contact.tsx";
@@ -16,6 +16,21 @@ import { Story } from "./components/Story.tsx";
 export default function App() {
   const [ready, setReady] = useState(false);
   const onDone = useCallback((done: boolean) => setReady(done), []);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("palette");
+    const themes: Record<string, string> = {
+      "1": "navy",
+      "2": "noir",
+      "3": "emerald",
+      "4": "mauve",
+    };
+    const theme = id ? themes[id] : undefined;
+    if (theme) document.documentElement.dataset.theme = theme;
+    return () => {
+      delete document.documentElement.dataset.theme;
+    };
+  }, []);
 
   return (
     <>
