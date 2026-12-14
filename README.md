@@ -1,6 +1,6 @@
 # Shereen Ashraf — Portfolio
 
-Personal site for Shereen Ashraf (Sherry), a front-end developer working with React and React Native, based in Fayoum, Egypt.
+Personal site for Shereen Ashraf, a front-end developer working with React and React Native, based in Fayoum, Egypt.
 
 ## Run locally
 

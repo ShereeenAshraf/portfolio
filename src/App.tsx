@@ -1,63 +1,44 @@
+import { useCallback, useState } from "react";
 import { About } from "./components/About.tsx";
+import { BackToTop } from "./components/BackToTop.tsx";
 import { Contact } from "./components/Contact.tsx";
-import { Education } from "./components/Education.tsx";
+import { Cursor } from "./components/Cursor.tsx";
 import { Experience } from "./components/Experience.tsx";
 import { Footer } from "./components/Footer.tsx";
-import { Header } from "./components/Header.tsx";
 import { Hero } from "./components/Hero.tsx";
-import { Leadership } from "./components/Leadership.tsx";
+import { Intro } from "./components/Intro.tsx";
+import { Marquee } from "./components/Marquee.tsx";
+import { Nav } from "./components/Nav.tsx";
 import { Projects } from "./components/Projects.tsx";
 import { Skills } from "./components/Skills.tsx";
-import { Strengths } from "./components/Strengths.tsx";
+import { SmoothScroll } from "./components/SmoothScroll.tsx";
+import { Story } from "./components/Story.tsx";
 
 export default function App() {
+  const [ready, setReady] = useState(false);
+  const onDone = useCallback((done: boolean) => setReady(done), []);
+
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
+      <Intro onDone={onDone} />
+      <SmoothScroll />
+      <Cursor />
+      <Nav />
       <main id="main">
-        <div className="wrap" id="top">
-          <Hero />
-        </div>
-        <Now />
-        <div className="wrap">
-          <About />
-          <Strengths />
-          <Skills />
-          <Experience />
-          <Projects />
-          <Leadership />
-          <Education />
-          <Contact />
-        </div>
+        <Hero play={ready} />
+        <Marquee />
+        <About />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Story />
+        <Contact />
       </main>
       <Footer />
+      <BackToTop />
     </>
-  );
-}
-
-function Now() {
-  return (
-    <aside className="now" aria-label="Current roles">
-      <div className="wrap now-inner">
-        <p>Now</p>
-        <ul>
-          <li>
-            <a href="#experience">
-              <span className="current-dot" aria-hidden="true" />
-              Software Engineer, Expertex
-            </a>
-          </li>
-          <li>
-            <a href="#experience">
-              <span className="current-dot" aria-hidden="true" />
-              Instructor, TechSeeds
-            </a>
-          </li>
-        </ul>
-      </div>
-    </aside>
   );
 }

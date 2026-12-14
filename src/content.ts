@@ -1,27 +1,21 @@
-export type ProjectId =
-  | "expertex"
-  | "medical"
-  | "mobile"
-  | "rocket"
-  | "restaurant"
-  | "prayer"
-  | "api"
-  | "cafe";
+export type Category = "Web" | "Mobile" | "Backend";
 
 export type Project = {
-  id: ProjectId;
+  id: string;
   title: string;
   summary: string;
   tags: readonly string[];
+  category: Category;
   href?: string;
   linkLabel?: string;
   badges?: readonly string[];
   featured?: boolean;
+  confidential?: boolean;
+  mock?: "medical" | "mobile";
 };
 
 export const profile = {
   name: "Shereen Ashraf",
-  aka: "Sherry",
   title: "Front-End Developer, React & React Native",
   location: "Fayoum, Egypt",
   email: "sherin.ashraaf.s1@gmail.com",
@@ -30,36 +24,153 @@ export const profile = {
   expertex: "https://expertex.ai",
 } as const;
 
-export const nav = [
-  { href: "#about", label: "About" },
-  { href: "#strengths", label: "Strengths" },
-  { href: "#experience", label: "Experience" },
-  { href: "#work", label: "Work" },
-  { href: "#contact", label: "Contact" },
+export const roles = [
+  "Front-End Developer",
+  "React Native Developer",
+  "Instructor",
 ] as const;
 
-export const strengths = [
+export const nav = [
+  { href: "#about", id: "about", label: "About" },
+  { href: "#experience", id: "experience", label: "Experience" },
+  { href: "#work", id: "work", label: "Work" },
+  { href: "#skills", id: "skills", label: "Skills" },
+  { href: "#contact", id: "contact", label: "Contact" },
+] as const;
+
+export const facts = [
+  { value: 20, suffix: "", label: "Public repositories" },
+  { value: 6, suffix: "", label: "Certificates" },
+  { value: 9, suffix: "", label: "Month GameMaker track" },
+] as const;
+
+export const marquee = [
+  "React",
+  "React Native",
+  "TypeScript",
+  "Expo",
+  "JavaScript",
+  "Redux",
+  "Zustand",
+  "Figma",
+  "Cursor",
+  "Django",
+  "Python",
+  "REST APIs",
+] as const;
+
+export const experience = [
   {
-    number: "01",
-    title: "React & React Native",
-    text: "Front-end engineering for responsive web apps and mobile apps, including Expo.",
+    id: "expertex",
+    current: true,
+    dates: "2024 — Present",
+    role: "Software Engineer",
+    org: "Expertex",
+    mark: "EX",
+    summary:
+      "Part of the team building Expertex AI's web platform and AI-powered mobile apps, working across front-end development with React and React Native.",
+    tags: ["React", "React Native", "TypeScript", "Figma", "AI agents"],
+    href: profile.expertex,
+    linkLabel: "Visit Expertex",
   },
   {
-    number: "02",
-    title: "Designs, implemented",
-    text: "Turning designs into clean, pixel-accurate, performant interfaces.",
-  },
-  {
-    number: "03",
-    title: "Figma & AI agents",
-    text: "Working from Figma, including simple interface design, and shipping faster with Cursor and AI coding agents.",
-  },
-  {
-    number: "04",
-    title: "Leadership & teaching",
-    text: "Leading creative teams, and teaching programming, AI, and game development.",
+    id: "techseeds",
+    current: true,
+    dates: "Present",
+    role: "Instructor",
+    org: "TechSeeds",
+    mark: "TS",
+    summary:
+      "Teaching a nine-month game development track in GameMaker for ages 11 to 13, plus programming and AI for secondary-school students.",
+    tags: ["Teaching", "GameMaker", "Programming", "AI"],
   },
 ] as const;
+
+export const projects: readonly Project[] = [
+  {
+    id: "expertex",
+    title: "Expertex AI web platform",
+    summary:
+      "Part of the front-end team on Expertex AI, a web platform for AI product photography and video ads. The interface is React and TypeScript. The code is private.",
+    tags: ["React", "TypeScript", "Figma"],
+    category: "Web",
+    href: profile.expertex,
+    linkLabel: "Visit Expertex",
+    badges: ["Team project", "Private code"],
+    featured: true,
+  },
+  {
+    id: "medical",
+    title: "AI Medical Assistant",
+    summary:
+      "Contributing on the team building a React Native chat app. People upload lab results, X-rays, prescriptions, or medical reports, and an AI assistant reviews them and offers guidance.",
+    tags: ["React Native"],
+    category: "Mobile",
+    badges: ["Confidential, client project"],
+    confidential: true,
+    mock: "medical",
+  },
+  {
+    id: "mobile",
+    title: "AI-powered mobile app",
+    summary:
+      "Contributing on the team building a React Native and Expo mobile application. It is in progress.",
+    tags: ["React Native", "Expo"],
+    category: "Mobile",
+    badges: ["Confidential, client project", "In progress"],
+    confidential: true,
+    mock: "mobile",
+  },
+  {
+    id: "rocket",
+    title: "RocketBreaker",
+    summary:
+      "Midnight Galaxy Rocket Breaker, an arcade game built with Expo and React Native. Steer a rocket, break falling rocks, and chase a best score.",
+    tags: ["React Native", "Expo"],
+    category: "Mobile",
+    href: "https://github.com/ShereeenAshraf/RocketBreaker",
+    linkLabel: "View code on GitHub",
+  },
+  {
+    id: "restaurant",
+    title: "Restaurant website",
+    summary: "A restaurant website built with React and Bootstrap.",
+    tags: ["React", "Bootstrap"],
+    category: "Web",
+    href: "https://github.com/ShereeenAshraf/Restrant_React",
+    linkLabel: "View code on GitHub",
+  },
+  {
+    id: "prayer",
+    title: "Prayer times",
+    summary: "A React app that uses an API to display Islamic prayer times.",
+    tags: ["React", "REST API"],
+    category: "Web",
+    href: "https://github.com/ShereeenAshraf/React_Prayer_Api",
+    linkLabel: "View code on GitHub",
+  },
+  {
+    id: "api",
+    title: "E-commerce REST API",
+    summary: "An e-commerce REST API built with Django.",
+    tags: ["Python", "Django", "REST API"],
+    category: "Backend",
+    href: "https://github.com/ShereeenAshraf/Django_Ecommerce_API_Project",
+    linkLabel: "View code on GitHub",
+  },
+  {
+    id: "cafe",
+    title: "Cake and coffee landing page",
+    summary:
+      "An animated landing page for a cake and coffee shop, built with HTML and CSS.",
+    tags: ["HTML", "CSS"],
+    category: "Web",
+    href: "https://github.com/ShereeenAshraf/cake-coffie_landing-page",
+    linkLabel: "View code on GitHub",
+  },
+];
+
+export const filters = ["All", "Web", "Mobile", "Backend"] as const;
 
 export const skillGroups: readonly {
   title: string;
@@ -121,104 +232,24 @@ export const languages = [
   { name: "English", level: "Intermediate" },
 ] as const;
 
-export const experience = [
+export const strengths = [
   {
-    id: "expertex",
-    featured: true,
-    current: true,
-    dates: "2024 — Present",
-    role: "Software Engineer",
-    org: "Expertex",
-    summary:
-      "Part of the team building Expertex AI's web platform and AI-powered mobile apps, working across front-end development with React and React Native.",
-    tags: ["React", "React Native", "TypeScript", "Figma", "AI agents"],
-    href: profile.expertex,
-    linkLabel: "Visit Expertex",
+    title: "React & React Native",
+    text: "Front-end engineering for responsive web and mobile apps, including Expo.",
   },
   {
-    id: "techseeds",
-    featured: false,
-    current: true,
-    dates: "Present",
-    role: "Instructor",
-    org: "TechSeeds",
-    summary:
-      "Teaching a nine-month game development track in GameMaker for ages 11 to 13, plus programming and AI for secondary-school students.",
-    tags: ["Teaching", "GameMaker", "Programming", "AI"],
+    title: "Designs, implemented",
+    text: "Turning designs into clean, pixel-accurate, performant interfaces.",
+  },
+  {
+    title: "Figma & AI agents",
+    text: "Working from Figma, including simple interface design, and shipping faster with Cursor and AI agents.",
+  },
+  {
+    title: "Leadership & teaching",
+    text: "Leading creative teams, and teaching programming, AI, and game development.",
   },
 ] as const;
-
-export const projects: readonly Project[] = [
-  {
-    id: "expertex",
-    title: "Expertex AI web platform",
-    summary:
-      "Part of the front-end team on Expertex AI, a web platform for AI product photography and video ads. The interface is React and TypeScript. The code is private.",
-    tags: ["React", "TypeScript", "Figma"],
-    href: profile.expertex,
-    linkLabel: "Visit Expertex",
-    badges: ["Team project", "Private code"],
-    featured: true,
-  },
-  {
-    id: "medical",
-    title: "AI Medical Assistant",
-    summary:
-      "Contributing on the team building a React Native chat app. People upload lab results, X-rays, prescriptions, or medical reports, and an AI assistant reviews them and offers guidance.",
-    tags: ["React Native"],
-    badges: ["Confidential, client project"],
-  },
-  {
-    id: "mobile",
-    title: "AI-powered mobile app",
-    summary:
-      "Contributing on the team building a React Native and Expo mobile application. It is in progress.",
-    tags: ["React Native", "Expo"],
-    badges: ["Confidential, client project", "In progress"],
-  },
-  {
-    id: "rocket",
-    title: "RocketBreaker",
-    summary:
-      "Midnight Galaxy Rocket Breaker, an arcade game built with Expo and React Native. Steer a rocket, break falling rocks, and chase a best score.",
-    tags: ["React Native", "Expo"],
-    href: "https://github.com/ShereeenAshraf/RocketBreaker",
-    linkLabel: "View code on GitHub",
-  },
-  {
-    id: "restaurant",
-    title: "Restaurant website",
-    summary: "A restaurant website built with React and Bootstrap.",
-    tags: ["React", "Bootstrap"],
-    href: "https://github.com/ShereeenAshraf/Restrant_React",
-    linkLabel: "View code on GitHub",
-  },
-  {
-    id: "prayer",
-    title: "Prayer times",
-    summary: "A React app that uses an API to display Islamic prayer times.",
-    tags: ["React", "REST API"],
-    href: "https://github.com/ShereeenAshraf/React_Prayer_Api",
-    linkLabel: "View code on GitHub",
-  },
-  {
-    id: "api",
-    title: "E-commerce REST API",
-    summary: "An e-commerce REST API built with Django.",
-    tags: ["Python", "Django", "REST API"],
-    href: "https://github.com/ShereeenAshraf/Django_Ecommerce_API_Project",
-    linkLabel: "View code on GitHub",
-  },
-  {
-    id: "cafe",
-    title: "Cake and coffee landing page",
-    summary:
-      "An animated landing page for a cake and coffee shop, built with HTML and CSS.",
-    tags: ["HTML", "CSS"],
-    href: "https://github.com/ShereeenAshraf/cake-coffie_landing-page",
-    linkLabel: "View code on GitHub",
-  },
-];
 
 export const leadership = [
   {
@@ -265,10 +296,4 @@ export const certificates = [
   },
 ] as const;
 
-export const interests = [
-  "Code",
-  "Design",
-  "Learning",
-  "Productivity",
-  "Teaching",
-] as const;
+export const interests = ["Code", "Design", "Learning", "Productivity", "Teaching"] as const;

@@ -3,7 +3,6 @@ import { profile } from "../content.ts";
 const year = new Date().getFullYear();
 
 export function Footer() {
-
   return (
     <footer className="site-footer">
       <p>
