@@ -12,7 +12,9 @@ export type Project = {
   badges?: readonly string[];
   featured?: boolean;
   confidential?: boolean;
-  mock?: "medical" | "mobile";
+  mock?: "chat" | "store";
+  panel?: "api";
+  label: string;
   frame: "laptop" | "phone";
 };
 
@@ -94,6 +96,7 @@ export const projects: readonly Project[] = [
     summary:
       "Part of the team building the Expertex AI web platform and React Native mobile app. The code is private.",
     line: "Team project for the Expertex AI web platform and React Native mobile app.",
+    label: "Web · Mobile",
     tags: ["React", "React Native", "TypeScript", "Figma"],
     frame: "laptop",
     category: "Web",
@@ -103,37 +106,37 @@ export const projects: readonly Project[] = [
     featured: true,
   },
   {
-    id: "medical",
-    title: "AI Medical Assistant",
-    summary:
-      "Contributing on the team building a React Native chat app. People upload lab results, X-rays, prescriptions, or medical reports, and an AI assistant reviews them and offers guidance.",
-    line: "Confidential React Native chat app for medical documents.",
-    tags: ["React Native"],
+    id: "chat",
+    title: "AI Chat Assistant",
+    summary: "Team work on a confidential conversational AI chat app for mobile.",
+    line: "Conversational AI chat experience for mobile.",
+    label: "Mobile · AI",
+    tags: ["React Native", "TypeScript", "AI"],
     frame: "phone",
     category: "Mobile",
-    badges: ["Confidential, client project"],
+    badges: ["Confidential", "Team project"],
     confidential: true,
-    mock: "medical",
+    mock: "chat",
   },
   {
-    id: "mobile",
-    title: "AI-powered mobile app",
-    summary:
-      "Contributing on the team building a React Native and Expo mobile application. It is in progress.",
-    line: "Confidential React Native app, still in progress.",
-    tags: ["React Native", "Expo"],
+    id: "store",
+    title: "Fashion Store App",
+    summary: "Team work on a confidential clothing shop for mobile.",
+    line: "Mobile shopping experience for a fashion brand.",
+    label: "Mobile · E-commerce",
+    tags: ["React Native", "TypeScript"],
     frame: "phone",
     category: "Mobile",
-    badges: ["Confidential, client project", "In progress"],
+    badges: ["Confidential", "Team project"],
     confidential: true,
-    mock: "mobile",
+    mock: "store",
   },
   {
     id: "rocket",
-    title: "RocketBreaker",
-    summary:
-      "Midnight Galaxy Rocket Breaker, an arcade game built with Expo and React Native. Steer a rocket, break falling rocks, and chase a best score.",
-    line: "An Expo arcade game: pilot a rocket and break rocks.",
+    title: "Rocket Breaker",
+    summary: "An Expo arcade game. Steer a rocket, break falling rocks, and chase a best score.",
+    line: "Pilot a rocket through a field of glowing rocks.",
+    label: "Game",
     tags: ["React Native", "Expo"],
     frame: "phone",
     category: "Mobile",
@@ -142,9 +145,10 @@ export const projects: readonly Project[] = [
   },
   {
     id: "restaurant",
-    title: "Restaurant website",
+    title: "Restaurant Experience",
     summary: "A restaurant website built with React and Bootstrap.",
-    line: "A restaurant website in React and Bootstrap.",
+    line: "A warm restaurant site for the menu, hours, and reservations.",
+    label: "Web app",
     tags: ["React", "Bootstrap"],
     frame: "laptop",
     category: "Web",
@@ -153,9 +157,10 @@ export const projects: readonly Project[] = [
   },
   {
     id: "prayer",
-    title: "Prayer times",
+    title: "Prayer Times",
     summary: "A React app that uses an API to display Islamic prayer times.",
-    line: "A React app that shows Islamic prayer times.",
+    line: "Daily salah times for a chosen city, from a public API.",
+    label: "Web app",
     tags: ["React", "REST API"],
     frame: "laptop",
     category: "Web",
@@ -164,21 +169,23 @@ export const projects: readonly Project[] = [
   },
   {
     id: "api",
-    title: "E-commerce REST API",
+    title: "E-commerce API",
     summary: "An e-commerce REST API built with Django.",
-    line: "A Django REST API for an e-commerce catalogue.",
+    line: "A Django REST API for products, orders, and checkout.",
+    label: "Backend API",
     tags: ["Python", "Django", "REST API"],
     frame: "laptop",
     category: "Backend",
+    panel: "api",
     href: "https://github.com/ShereeenAshraf/Django_Ecommerce_API_Project",
     linkLabel: "GitHub",
   },
   {
     id: "cafe",
-    title: "Cake and coffee landing page",
-    summary:
-      "An animated landing page for a cake and coffee shop, built with HTML and CSS.",
+    title: "Cake & Coffee",
+    summary: "An animated landing page for a cake and coffee shop, built with HTML and CSS.",
     line: "An animated landing page for a cake and coffee shop.",
+    label: "Landing page",
     tags: ["HTML", "CSS"],
     frame: "laptop",
     category: "Web",

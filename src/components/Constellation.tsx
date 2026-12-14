@@ -1,13 +1,19 @@
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 
-type Node = { x: number; y: number; vx: number; vy: number };
-type Rgb = [number, number, number];
+type Node = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  bokeh: boolean;
+  blush: boolean;
+};
 
-const pearl: Rgb = [244, 247, 251];
-const blush: Rgb = [232, 180, 192];
+type Pulse = { a: number; b: number; t: number };
 
-export function Constellation({ faint = false }: { faint?: boolean }) {
+export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage" }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
 
@@ -23,39 +29,53 @@ export function Constellation({ faint = false }: { faint?: boolean }) {
     let height = 0;
     let nodes: Node[] = [];
     let frame = 0;
+    let tick = 0;
+    const pulses: Pulse[] = [];
     const pointer = { x: -9999, y: -9999 };
+    const hero = variant === "hero";
 
     const resize = () => {
       const rect = parent.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * ratio);
       canvas.height = Math.floor(height * ratio);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = faint
-        ? Math.round(Math.min(26, Math.max(14, width / 48)))
-        : Math.round(Math.min(54, Math.max(28, width / 28)));
-      nodes = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-      }));
+      const count = hero
+        ? Math.round(Math.min(168, Math.max(120, width / 9)))
+        : Math.round(Math.min(96, Math.max(70, width / 16)));
+      nodes = Array.from({ length: count }, () => {
+        const right = hero && Math.random() < 0.72;
+        return {
+          x: right ? width * (0.36 + Math.random() * 0.64) : Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: (Math.random() - 0.5) * 0.22,
+          r: 1 + Math.random() * 3,
+          bokeh: Math.random() < (hero ? 0.14 : 0.1),
+          blush: Math.random() < 0.42,
+        };
+      });
     };
 
     const draw = () => {
+      tick += 1;
       ctx.clearRect(0, 0, width, height);
-      for (const node of nodes) {
-        if (!reduced) {
+      const parallaxX = pointer.x < 0 ? 0 : (pointer.x - width / 2) * 0.018;
+      const parallaxY = pointer.y < 0 ? 0 : (pointer.y - height / 2) * 0.018;
+      const reach = hero ? 128 : 118;
+
+      if (!reduced) {
+        for (const node of nodes) {
           const dx = pointer.x - node.x;
           const dy = pointer.y - node.y;
           const dist = Math.hypot(dx, dy) || 1;
-          if (dist < 160) {
-            node.vx += (dx / dist) * 0.012;
-            node.vy += (dy / dist) * 0.012;
+          if (dist < 180) {
+            node.vx += (dx / dist) * 0.01;
+            node.vy += (dy / dist) * 0.01;
           }
           node.x += node.vx;
           node.y += node.vy;
@@ -66,33 +86,70 @@ export function Constellation({ faint = false }: { faint?: boolean }) {
           node.x = Math.max(0, Math.min(width, node.x));
           node.y = Math.max(0, Math.min(height, node.y));
         }
-      }
-      for (let i = 0; i < nodes.length; i += 1) {
-        for (let j = i + 1; j < nodes.length; j += 1) {
-          const a = nodes[i];
-          const b = nodes[j];
-          if (!a || !b) continue;
-          const d = Math.hypot(a.x - b.x, a.y - b.y);
-          const reach = faint ? 110 : 150;
-          if (d < reach) {
-            const tone = (i + j) % 4 === 0 ? blush : pearl;
-            const alpha = 0.34 * (1 - d / reach);
-            ctx.strokeStyle = `rgba(${tone[0]}, ${tone[1]}, ${tone[2]}, ${alpha})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+        if (tick % 90 === 0 && nodes.length > 4) {
+          const a = Math.floor(Math.random() * nodes.length);
+          let b = (a + 3 + Math.floor(Math.random() * 8)) % nodes.length;
+          const first = nodes[a];
+          const second = nodes[b];
+          if (first && second && Math.hypot(first.x - second.x, first.y - second.y) < reach) {
+            pulses.push({ a, b, t: 0 });
           }
+          if (pulses.length > 5) pulses.shift();
         }
       }
-      nodes.forEach((node, index) => {
-        const tone = index % 5 === 0 ? blush : pearl;
-        ctx.fillStyle = `rgba(${tone[0]}, ${tone[1]}, ${tone[2]}, ${faint ? 0.8 : 0.9})`;
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        const a = nodes[i];
+        if (!a) continue;
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const b = nodes[j];
+          if (!b) continue;
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d > reach) continue;
+          const alpha = 0.35 - (d / reach) * 0.2;
+          ctx.strokeStyle = `rgba(244, 220, 226, ${alpha})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x + parallaxX, a.y + parallaxY);
+          ctx.lineTo(b.x + parallaxX, b.y + parallaxY);
+          ctx.stroke();
+        }
+      }
+
+      for (const pulse of pulses) {
+        pulse.t += 0.012;
+        const a = nodes[pulse.a];
+        const b = nodes[pulse.b];
+        if (!a || !b) continue;
+        const x = a.x + (b.x - a.x) * pulse.t + parallaxX;
+        const y = a.y + (b.y - a.y) * pulse.t + parallaxY;
+        ctx.fillStyle = "rgba(255, 236, 242, 0.95)";
         ctx.beginPath();
-        ctx.arc(node.x, node.y, faint ? 1.3 : 1.8, 0, Math.PI * 2);
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
         ctx.fill();
-      });
+      }
+      for (let i = pulses.length - 1; i >= 0; i -= 1) {
+        if ((pulses[i]?.t ?? 1) >= 1) pulses.splice(i, 1);
+      }
+
+      for (const node of nodes) {
+        const x = node.x + parallaxX;
+        const y = node.y + parallaxY;
+        const color = node.blush ? "232, 180, 192" : "244, 247, 251";
+        if (node.bokeh) {
+          const halo = ctx.createRadialGradient(x, y, 0, x, y, node.r * 7);
+          halo.addColorStop(0, `rgba(${color}, 0.55)`);
+          halo.addColorStop(1, `rgba(${color}, 0)`);
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(x, y, node.r * 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = `rgba(${color}, ${node.bokeh ? 0.95 : 0.82})`;
+        ctx.beginPath();
+        ctx.arc(x, y, node.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     };
 
     resize();
@@ -129,7 +186,7 @@ export function Constellation({ faint = false }: { faint?: boolean }) {
       parent.removeEventListener("pointermove", onMove);
       parent.removeEventListener("pointerleave", onLeave);
     };
-  }, [faint, reduced]);
+  }, [reduced, variant]);
 
   return <canvas ref={canvasRef} className="constellation" aria-hidden="true" />;
 }

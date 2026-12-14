@@ -1,8 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { nav } from "../content.ts";
-
-const cvHref = `${import.meta.env.BASE_URL}cv.pdf`;
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -11,6 +9,7 @@ export function Nav() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const menuId = useId();
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -63,10 +62,15 @@ export function Nav() {
 
   return (
     <>
-      <header className={scrolled ? "site-nav is-scrolled" : "site-nav"}>
+      <motion.header
+        className={scrolled ? "site-nav is-scrolled" : "site-nav"}
+        initial={reduced ? false : { opacity: 0, y: -14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: reduced ? 0 : 2.15, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
         <a className="brand" href="#top">
-          <span className="monogram" aria-hidden="true">
-            SA
+          <span className="monogram">
+            SA<span className="mono-dot">.</span>
           </span>
           <span className="brand-name">Shereen Ashraf</span>
         </a>
@@ -84,8 +88,8 @@ export function Nav() {
             ))}
           </ul>
         </nav>
-        <a className="nav-cv" href={cvHref} download="Shereen-Ashraf-CV.pdf">
-          Download CV
+        <a className="btn btn-outline nav-connect" href="#contact">
+          Let's connect <span aria-hidden="true">↗</span>
         </a>
         <button
           ref={buttonRef}
@@ -101,7 +105,7 @@ export function Nav() {
             <span />
           </span>
         </button>
-      </header>
+      </motion.header>
       <div id={menuId} className={open ? "mobile-menu is-open" : "mobile-menu"} hidden={!open} inert={!open}>
         <nav aria-label="Mobile">
           <ul>
@@ -117,8 +121,8 @@ export function Nav() {
               </li>
             ))}
           </ul>
-          <a className="btn btn-primary" href={cvHref} download="Shereen-Ashraf-CV.pdf" onClick={() => setOpen(false)}>
-            Download CV
+          <a className="btn btn-outline" href="#contact" onClick={() => setOpen(false)}>
+            Let's connect <span aria-hidden="true">↗</span>
           </a>
         </nav>
       </div>

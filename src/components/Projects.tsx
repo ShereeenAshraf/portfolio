@@ -24,7 +24,7 @@ const images: Record<string, string> = {
 
 const alts: Record<string, string> = {
   expertex: "The public Expertex website, an AI platform for product photography and video ads.",
-  rocket: "RocketBreaker game art: a rocket and glowing rocks on the galaxy background from the project.",
+  rocket: "Rocket Breaker game art: a rocket and glowing rocks on a galaxy background.",
   restaurant: "The restaurant website hero, built with React and Bootstrap.",
   prayer: "The prayer times app showing salah times for Cairo.",
   api: "The Django REST browsable API listing products.",
@@ -58,20 +58,38 @@ export function Projects() {
         const rig = stage.querySelector(".stage-rig");
         if (!(rig instanceof HTMLElement)) return;
         const flip = index % 2 === 1;
+        const grid = stage.querySelector(".stage-grid");
+        if (grid instanceof HTMLElement) {
+          const fade = gsap.timeline({
+            scrollTrigger: {
+              trigger: stage,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.65,
+            },
+          });
+          fade
+            .fromTo(
+              grid,
+              { autoAlpha: 0, filter: "blur(12px)", y: 72 },
+              { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 0.34, ease: "none" },
+            )
+            .to(grid, { autoAlpha: 0, filter: "blur(14px)", y: -48, duration: 0.28, ease: "none" }, 0.72);
+        }
         gsap.fromTo(
           rig,
-          { y: 100, scale: 0.76, rotateX: 18, rotateY: flip ? -36 : 36 },
+          { y: 130, scale: 0.7, rotateX: 18, rotateY: flip ? -50 : 50 },
           {
             y: 0,
             scale: 1,
-            rotateX: 3,
-            rotateY: flip ? -7 : 7,
+            rotateX: 2,
+            rotateY: flip ? -4 : 4,
             ease: "none",
             scrollTrigger: {
               trigger: stage,
-              start: "top 88%",
-              end: "bottom bottom",
-              scrub: 0.65,
+              start: "top bottom",
+              end: "center center",
+              scrub: 0.7,
             },
           },
         );
@@ -117,22 +135,27 @@ export function Projects() {
         </div>
       </div>
       {visible.length > 0 ? (
-        <p className={inView ? "showcase-progress is-on" : "showcase-progress"}>
-          <span aria-hidden="true">{current}</span>
-          <span className="progress-slash" aria-hidden="true">
-            /
-          </span>
-          <span aria-hidden="true">{total}</span>
-          <span className="sr-only">
-            Project {active + 1} of {visible.length}
-          </span>
-        </p>
+        <div className={inView ? "showcase-meter is-on" : "showcase-meter"}>
+          <div className="rail" aria-hidden="true">
+            <span style={{ height: `${(Math.min(active + 1, visible.length) / visible.length) * 100}%` }} />
+          </div>
+          <p className="showcase-progress">
+            <span aria-hidden="true">{current}</span>
+            <span className="progress-slash" aria-hidden="true">
+              /
+            </span>
+            <span aria-hidden="true">{total}</span>
+            <span className="sr-only">
+              Project {active + 1} of {visible.length}
+            </span>
+          </p>
+        </div>
       ) : null}
       <div className="stages">
         {visible.map((project, index) => (
           <article className={index % 2 ? "stage is-flip" : "stage"} key={project.id}>
             <div className="stage-pin">
-              <Constellation faint />
+              <Constellation variant="stage" />
               <div className="wrap stage-grid">
                 <div className="stage-visual">
                   <span className="device-glow" aria-hidden="true" />
@@ -142,6 +165,7 @@ export function Projects() {
                 </div>
                 <div className="stage-copy">
                   <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
+                  <p className="stage-label">{project.label}</p>
                   <Badges project={project} />
                   <h3>{project.title}</h3>
                   <p>{project.line}</p>
@@ -158,39 +182,78 @@ export function Projects() {
 }
 
 function Device({ project, priority }: { project: Project; priority: boolean }) {
-  if (project.confidential) {
-    return (
-      <div className="device device-phone" aria-hidden="true">
-        <div className="device-screen">
-          <div className="secret-ui">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
+  const laptop = project.frame === "laptop";
+  const screen = <Screen project={project} priority={priority} />;
+
+  return (
+    <div className="device-stack">
+      <div className={laptop ? "device device-laptop" : "device device-phone"}>
+        <div className="device-screen">{screen}</div>
+        {laptop ? <div className="device-base" aria-hidden="true" /> : null}
       </div>
-    );
-  }
+      <div className="device-reflect" aria-hidden="true">
+        <Screen project={project} priority={false} />
+      </div>
+    </div>
+  );
+}
+
+function Screen({ project, priority }: { project: Project; priority: boolean }) {
+  if (project.mock === "chat") return <ChatMock />;
+  if (project.mock === "store") return <StoreMock />;
+  if (project.panel === "api") return <ApiPanel />;
 
   const src = images[project.id];
   if (!src) return null;
-  const laptop = project.frame === "laptop";
-
   return (
-    <div className={laptop ? "device device-laptop" : "device device-phone"}>
-      <div className="device-screen">
-        <img
-          src={src}
-          alt={alts[project.id] ?? ""}
-          width={1400}
-          height={875}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-        />
+    <img
+      src={src}
+      alt={alts[project.id] ?? ""}
+      width={1400}
+      height={875}
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+    />
+  );
+}
+
+function ChatMock() {
+  return (
+    <div className="mock-ui mock-chat" aria-hidden="true">
+      <p>Chat</p>
+      <span className="bubble in">Hello, how can I help today?</span>
+      <span className="bubble out">Show me a calm evening plan.</span>
+      <span className="bubble in">A short walk, then dinner at eight.</span>
+      <span className="composer" />
+    </div>
+  );
+}
+
+function StoreMock() {
+  return (
+    <div className="mock-ui mock-store" aria-hidden="true">
+      <p>New in</p>
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
+  );
+}
+
+function ApiPanel() {
+  return (
+    <div className="api-screen" aria-hidden="true">
+      <div className="api-route">
+        <b>GET</b> /api/products/
       </div>
-      {laptop ? <div className="device-base" aria-hidden="true" /> : null}
+      <p>200 OK</p>
+      <pre>{`{
+  "products": [
+    { "name": "Linen coat", "price": "240.00" },
+    { "name": "Silk dress", "price": "180.00" }
+  ]
+}`}</pre>
     </div>
   );
 }
