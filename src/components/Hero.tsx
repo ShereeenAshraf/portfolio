@@ -101,7 +101,10 @@ export function Hero({ play }: { play: boolean }) {
           <span className="status-dot" aria-hidden="true" />
           Available for freelance
         </p>
-        <p>Based in Fayoum, Egypt <span aria-hidden="true">|</span> © 2026</p>
+        <p className="hero-status-meta">
+          <span>Based in Fayoum, Egypt</span>
+          <span>© 2026</span>
+        </p>
       </div>
     </section>
   );

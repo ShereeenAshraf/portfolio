@@ -37,9 +37,9 @@ export const roles = [
 
 export const nav = [
   { href: "#about", id: "about", label: "About" },
-  { href: "#experience", id: "experience", label: "Experience" },
   { href: "#work", id: "work", label: "Work" },
-  { href: "#skills", id: "skills", label: "Skills" },
+  { href: "#skills", id: "skills", label: "Expertise" },
+  { href: "#experience", id: "experience", label: "Journey" },
   { href: "#contact", id: "contact", label: "Contact" },
 ] as const;
 
@@ -99,7 +99,7 @@ export const projects: readonly Project[] = [
     category: "Web",
     href: profile.expertex,
     linkLabel: "Live demo",
-    badges: ["Team project", "Private code"],
+    badges: ["Private code"],
     featured: true,
   },
   {

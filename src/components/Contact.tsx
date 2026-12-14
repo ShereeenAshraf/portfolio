@@ -9,7 +9,11 @@ export function Contact() {
       <Constellation variant="field" />
       <div className="contact-glass">
         <p className="kicker">Contact</p>
-        <h2 id="contact-heading">Let's build something beautiful.</h2>
+        <h2 id="contact-heading">
+          Let's build
+          <br />
+          something beautiful.
+        </h2>
         <p>Open to new projects and collaborations.</p>
         <div className="contact-actions">
           <a href={whatsapp} target="_blank" rel="noopener noreferrer">

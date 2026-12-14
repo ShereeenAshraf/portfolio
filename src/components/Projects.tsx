@@ -85,12 +85,12 @@ export function Projects() {
         }
         gsap.fromTo(
           rig,
-          { y: 70, scale: 0.86, rotateX: 14, rotateY: 28 },
+          { y: 64, scale: 0.86, rotateX: 16, rotateY: 34 },
           {
-            y: 0,
+            y: 22,
             scale: 1,
-            rotateX: 8,
-            rotateY: 18,
+            rotateX: 10,
+            rotateY: 26,
             ease: "none",
             scrollTrigger: {
               trigger: stage,

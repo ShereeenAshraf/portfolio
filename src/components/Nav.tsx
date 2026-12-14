@@ -72,7 +72,7 @@ export function Nav() {
           <span className="monogram">
             SA<span className="mono-dot">.</span>
           </span>
-          <span className="brand-name">Shereen Ashraf</span>
+          <span className="sr-only">Shereen Ashraf</span>
         </a>
         <nav className="desktop-nav" aria-label="Primary">
           <ul>

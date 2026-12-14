@@ -37,11 +37,13 @@ export function AiWorkflow() {
     <section id="ai" className="ai-flow" ref={ref} aria-labelledby="ai-heading">
       <Constellation variant="field" />
       <div className="wrap">
-        <p className="kicker">AI workflow</p>
-        <h2 id="ai-heading">From prompt to interface</h2>
-        <p className="section-intro">
-          Working with AI agents and Cursor to ship faster. The craft stays in the code. The agents help me move from a design to a working interface.
-        </p>
+        <div className="ai-lead">
+          <p className="kicker">AI workflow</p>
+          <h2 id="ai-heading">From prompt to interface</h2>
+          <p className="section-intro">
+            Working with AI agents and Cursor to ship faster. The craft stays in the code. The agents help me move from a design to a working interface.
+          </p>
+        </div>
         <div className="ai-flow-stage">
           <div className="prompt-card">
             <p>
