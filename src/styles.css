@@ -1821,21 +1821,27 @@ h2 {
 }
 .light-thread {
   position: fixed;
-  left: 22px;
-  top: 12vh;
-  bottom: 10vh;
+  left: 18px;
+  top: 0;
+  bottom: 0;
   width: 1px;
-  background: linear-gradient(rgba(255, 190, 210, 0), rgba(255, 190, 210, 0.7), rgba(255, 190, 210, 0));
-  z-index: 3;
+  background: linear-gradient(rgba(255, 190, 210, 0), rgba(255, 190, 210, 0.55) 18%, rgba(255, 190, 210, 0.55) 82%, rgba(255, 190, 210, 0));
+  z-index: 2;
+  pointer-events: none;
 }
 .light-thread span {
   position: absolute;
-  left: -3px;
-  width: 7px;
-  height: 42px;
+  left: -2px;
+  width: 5px;
+  height: 88px;
   border-radius: 999px;
   background: #fff4f6;
   box-shadow: 0 0 16px rgba(255, 170, 200, 0.95);
+  animation: thread-travel 9s linear infinite;
+}
+@keyframes thread-travel {
+  from { top: -12%; }
+  to { top: 108%; }
 }
 main, .site-footer { position: relative; z-index: 1; }
 .flow { position: relative; z-index: 1; }
@@ -1891,8 +1897,8 @@ main, .site-footer { position: relative; z-index: 1; }
 .btn-outline {
   border: 1.5px solid transparent;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(12, 10, 22, 0.46)) padding-box,
-    linear-gradient(160deg, rgba(255, 244, 246, 0.78), rgba(242, 184, 198, 0.7)) border-box;
+    linear-gradient(180deg, rgba(20, 18, 30, 0.82), rgba(20, 18, 30, 0.74)) padding-box,
+    linear-gradient(160deg, rgba(255, 244, 246, 0.8), rgba(242, 184, 198, 0.5)) border-box;
   box-shadow:
     0 0 40px rgba(255, 170, 200, 0.35),
     0 0 120px rgba(255, 150, 190, 0.18),
@@ -1916,16 +1922,8 @@ main, .site-footer { position: relative; z-index: 1; }
 .name-line {
   background-image: linear-gradient(102deg, #fff4f6 8%, #f6d0da 48%, #f2b8c6 100%);
 }
-.btn { position: relative; overflow: hidden; transition: transform 0.35s ease, box-shadow 0.35s ease; }
-.btn::after, .contact-actions a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.45) 50%, transparent 68%);
-  transform: translateX(-130%);
-  pointer-events: none;
-}
-.btn:hover::after, .contact-actions a:hover::after { transform: translateX(130%); transition: transform 0.6s ease; }
+.btn, .contact-actions a { position: relative; overflow: hidden; transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.btn::after, .contact-actions a::after { content: none; }
 .btn:hover, .text-link:hover, .contact-actions a:hover {
   box-shadow: 0 0 28px rgba(255, 170, 200, 0.45);
 }
@@ -2022,11 +2020,26 @@ main, .site-footer { position: relative; z-index: 1; }
   margin: -28px 0 0 -28px;
   background: rgba(242, 184, 198, 0.12);
 }
-.showcase { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-block: 120px; }
-.slider { margin-top: 48px; }
-.slider-stage { position: relative; min-height: 0; }
+.showcase {
+  height: 100vh;
+  min-height: 100vh;
+  max-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--header) + 32px) 0 16px;
+  overflow: hidden;
+}
+.showcase-head { padding: 0; }
+.slider { margin-top: 48px; min-height: 0; }
+.slider-stage { position: relative; min-height: 0; display: grid; align-items: center; }
 .slider .device-reflect { display: none; }
-.slider .device-laptop { max-width: 620px; }
+.slider .device-stack { max-height: 42vh; }
+.slider .device-laptop { max-width: min(560px, 100%); }
+.slider .device-laptop .device-screen { max-height: 32vh; }
+.slider .device-phone { width: auto; max-height: 42vh; }
+.slider .device-phone .device-screen { height: min(36vh, 320px); width: auto; aspect-ratio: 9 / 17.5; }
 .slider-slide {
   width: 100%;
   margin: 0;
@@ -2035,7 +2048,9 @@ main, .site-footer { position: relative; z-index: 1; }
   gap: 48px;
   align-items: center;
 }
-.slider .stage-num { font-size: clamp(72px, 8vw, 120px); }
+.slider .stage-num { font-size: clamp(64px, 6vw, 88px); line-height: 0.9; }
+.slider .stage-copy h3 { font-size: clamp(36px, 3.4vw, 52px); line-height: 1.05; margin-bottom: 8px; }
+.slider .stage-copy p { font-size: 15px; }
 .slider-controls { display: grid; grid-template-columns: auto 1fr auto auto; gap: 16px; align-items: center; margin-top: 24px; }
 .slider-arrow {
   width: 48px;

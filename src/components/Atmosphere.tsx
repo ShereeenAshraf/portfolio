@@ -3,11 +3,9 @@ import { Constellation } from "./Constellation.tsx";
 
 export function Atmosphere() {
   const nebulaRef = useRef<HTMLDivElement>(null);
-  const pulseRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const nebula = nebulaRef.current;
-    const pulse = pulseRef.current;
     const paint = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? window.scrollY / max : 0;
@@ -22,7 +20,6 @@ export function Atmosphere() {
         nebula.style.setProperty("--blush", `${blush}%`);
         nebula.style.setProperty("--mauve", `${mauve}%`);
       }
-      if (pulse) pulse.style.top = `${progress * 100}%`;
     };
     paint();
     window.addEventListener("scroll", paint, { passive: true });
@@ -38,7 +35,7 @@ export function Atmosphere() {
       <div className="nebula" ref={nebulaRef} />
       <Constellation />
       <div className="light-thread">
-        <span ref={pulseRef} />
+        <span />
       </div>
     </div>
   );
