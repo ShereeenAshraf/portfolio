@@ -43,16 +43,25 @@ export function Constellation() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.round(Math.min(160, Math.max(110, width / 10)));
-      nodes = Array.from({ length: count }, () => ({
-        x: Math.random() < 0.62 ? width * (0.38 + Math.random() * 0.62) : Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
-        r: 2 + Math.random() * 1.8,
-        depth: 0.45 + Math.random() * 1.15,
-        blush: Math.random() < 0.55,
-      }));
+      const count = Math.round(Math.min(96, Math.max(64, width / 16)));
+      const next: Node[] = [];
+      while (next.length < count) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const center = Math.abs(x / width - 0.5) < 0.24 && Math.abs(y / height - 0.42) < 0.3;
+        if (center && Math.random() < 0.4) continue;
+        if (!center && Math.random() < 0.25) continue;
+        next.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.5) * 0.18,
+          r: 1.1 + Math.random() * 0.5,
+          depth: 0.45 + Math.random() * 1.15,
+          blush: Math.random() < 0.4,
+        });
+      }
+      nodes = next;
     };
 
     const wrap = (value: number, size: number) => {
@@ -91,17 +100,6 @@ export function Constellation() {
       tick += 1;
       ctx.clearRect(0, 0, width, height);
       const reach = 150;
-
-      if (pointer.on) {
-        const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 150);
-        glow.addColorStop(0, "rgba(255, 186, 206, 0.28)");
-        glow.addColorStop(0.45, "rgba(242, 184, 198, 0.1)");
-        glow.addColorStop(1, "rgba(242, 184, 198, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(pointer.x, pointer.y, 150, 0, Math.PI * 2);
-        ctx.fill();
-      }
 
       if (!reduced) {
         for (const node of nodes) {
@@ -203,10 +201,10 @@ export function Constellation() {
         const node = nodes[i];
         if (!point || !node) continue;
         const near = pointer.on ? Math.max(0, 1 - Math.hypot(point.x - pointer.x, point.y - pointer.y) / 180) : 0;
-        const color = near > 0.05 || node.blush ? "255, 176, 198" : "255, 244, 246";
-        const haloRadius = node.r * 6 + near * 22;
+        const color = near > 0.08 ? "255, 186, 206" : "255, 244, 246";
+        const haloRadius = 5 + near * 6;
         const halo = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, haloRadius);
-        halo.addColorStop(0, `rgba(${color}, ${0.5 + near * 0.5})`);
+        halo.addColorStop(0, `rgba(${color}, ${0.35 + near * 0.4})`);
         halo.addColorStop(1, `rgba(${color}, 0)`);
         ctx.fillStyle = halo;
         ctx.beginPath();

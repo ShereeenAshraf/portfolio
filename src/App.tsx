@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About.tsx";
 import { AiWorkflow } from "./components/AiWorkflow.tsx";
-import { Atmosphere, StatusBar } from "./components/Atmosphere.tsx";
+import { Atmosphere } from "./components/Atmosphere.tsx";
 import { BackToTop } from "./components/BackToTop.tsx";
 import { Contact } from "./components/Contact.tsx";
 import { Cursor } from "./components/Cursor.tsx";
@@ -68,7 +68,6 @@ export default function App() {
         </Flow>
       </main>
       <Footer />
-      <StatusBar />
       <BackToTop />
     </>
   );

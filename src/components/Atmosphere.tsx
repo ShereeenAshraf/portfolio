@@ -44,17 +44,3 @@ export function Atmosphere() {
   );
 }
 
-export function StatusBar() {
-  return (
-    <div className="global-status">
-      <p>
-        <span className="status-dot" aria-hidden="true" />
-        Available for freelance
-      </p>
-      <p>
-        <span>Based in Fayoum, Egypt</span>
-        <span>© 2026</span>
-      </p>
-    </div>
-  );
-}

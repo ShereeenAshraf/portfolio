@@ -119,10 +119,9 @@ export function Projects() {
                 key={project.id}
                 className="stage-grid slider-slide"
                 custom={dir}
-                initial={reduced ? false : { opacity: 0, x: dir * 70, scale: 0.94, filter: "blur(10px)" }}
-                animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }}
-                exit={reduced ? undefined : { opacity: 0, x: dir * -50, scale: 0.9, filter: "blur(12px)" }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                initial={reduced ? false : { opacity: 0, x: dir * 28 }}
+                animate={{ opacity: 1, x: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }}
+                exit={reduced ? undefined : { opacity: 0, x: dir * -20, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
                 onPointerDown={(event) => {
                   event.currentTarget.dataset.x = String(event.clientX);
                 }}
