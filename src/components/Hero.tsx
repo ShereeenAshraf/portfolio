@@ -1,8 +1,70 @@
+import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import portrait from "../assets/profile-cutout.png";
 import { Constellation } from "./Constellation.tsx";
 
 const cvHref = `${import.meta.env.BASE_URL}cv.pdf`;
+
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+const tools = [
+  {
+    label: "React",
+    icon: (
+      <Icon>
+        <circle cx="12" cy="12" r="2.1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <ellipse cx="12" cy="12" rx="9" ry="3.4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <ellipse cx="12" cy="12" rx="9" ry="3.4" transform="rotate(60 12 12)" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <ellipse cx="12" cy="12" rx="9" ry="3.4" transform="rotate(120 12 12)" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      </Icon>
+    ),
+  },
+  {
+    label: "React Native",
+    icon: (
+      <Icon>
+        <circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M12 4.2c2.4 1.6 4 4.4 4 7.8s-1.6 6.2-4 7.8c-2.4-1.6-4-4.4-4-7.8s1.6-6.2 4-7.8Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M5 7.2c2.2 2.2 3.4 5 3.4 8.2 0 .4 0 .8-.1 1.2M19 7.2c-2.2 2.2-3.4 5-3.4 8.2 0 .4 0 .8.1 1.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      </Icon>
+    ),
+  },
+  {
+    label: "TypeScript",
+    icon: (
+      <Icon>
+        <rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M8 10.2h8M12 10.2V17M15.2 15.2c.5.7 1.2 1.1 2.1 1.1 1.2 0 1.9-.6 1.9-1.5s-.7-1.3-2-1.6l-.7-.2c-1.3-.3-2-.8-2-1.6 0-.9.8-1.5 1.9-1.5.8 0 1.5.3 2 .9" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      </Icon>
+    ),
+  },
+  {
+    label: "Figma",
+    icon: (
+      <Icon>
+        <circle cx="9" cy="7" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="15" cy="7" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="9" cy="12.2" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="9" cy="17.2" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        <path d="M12.4 14.8a2.6 2.6 0 1 0 2.6-2.6h-2.6v2.6Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      </Icon>
+    ),
+  },
+  {
+    label: "Cursor",
+    icon: (
+      <Icon>
+        <path d="M6 4.5 18 11.2 11.4 12.6 9.2 18.4 6 4.5Z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      </Icon>
+    ),
+  },
+];
 
 export function Hero({ play }: { play: boolean }) {
   const reduced = useReducedMotion();
@@ -74,6 +136,26 @@ export function Hero({ play }: { play: boolean }) {
             <a className="text-link hero-cv" href={cvHref} download="Shereen-Ashraf-CV.pdf">
               Download CV
             </a>
+          </motion.div>
+          <motion.div
+            className="tech-strip"
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ delay: 0.9, duration: 0.5 }}
+          >
+            <p className="tech-kicker">Tools I build with</p>
+            <ul>
+              {tools.map((tool) => (
+                <li key={tool.label}>
+                  {tool.icon}
+                  <span>{tool.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="hero-now">
+              <span className="status-dot" aria-hidden="true" />
+              Currently: Software Engineer at Expertex
+            </p>
           </motion.div>
         </div>
 

@@ -47,23 +47,27 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
       canvas.style.height = `${height}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const count = hero
-        ? Math.round(Math.min(168, Math.max(120, width / 9)))
+        ? Math.round(Math.min(190, Math.max(140, width / 8)))
         : right || field
-          ? Math.round(Math.min(170, Math.max(128, width / 8)))
-          : Math.round(Math.min(120, Math.max(90, width / 12)));
+          ? Math.round(Math.min(210, Math.max(150, width / 7)))
+          : Math.round(Math.min(150, Math.max(110, width / 10)));
       nodes = Array.from({ length: count }, () => {
-        const x = hero
-          ? width * (0.5 + Math.random() * 0.5)
+        let x = hero
+          ? width * (0.48 + Math.random() * 0.52)
           : right
-            ? width * (0.36 + Math.random() * 0.64)
+            ? width * (0.4 + Math.random() * 0.6)
             : Math.random() * width;
+        if (!hero && Math.random() < 0.62) {
+          x = Math.random() < 0.5 ? Math.random() * width * 0.22 : width * (0.78 + Math.random() * 0.22);
+          if (right) x = width * (0.55 + Math.random() * 0.45);
+        }
         return {
           x,
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * 0.22,
           vy: (Math.random() - 0.5) * 0.22,
-          r: 1 + Math.random() * 3,
-          bokeh: Math.random() < (hero ? 0.14 : 0.1),
+          r: 1 + Math.random() * 0.6,
+          bokeh: Math.random() < 0.04,
           blush: Math.random() < 0.42,
         };
       });
@@ -120,9 +124,9 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
           if (hero && edge < 0.46) continue;
           if (right && edge < 0.3) continue;
           const fade = hero ? Math.min(1, (edge - 0.46) / 0.18) : right ? Math.min(1, (edge - 0.3) / 0.16) : 1;
-          const alpha = ((hero ? 0.35 : 0.48) - (d / reach) * 0.18) * fade;
-          ctx.strokeStyle = `rgba(244, 220, 226, ${alpha})`;
-          ctx.lineWidth = 1;
+          const alpha = (0.22 - (d / reach) * 0.08) * fade;
+          ctx.strokeStyle = `rgba(244, 220, 226, ${Math.max(0.08, Math.min(0.25, alpha))})`;
+          ctx.lineWidth = 0.6;
           ctx.beginPath();
           ctx.moveTo(a.x + parallaxX, a.y + parallaxY);
           ctx.lineTo(b.x + parallaxX, b.y + parallaxY);
@@ -151,8 +155,8 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
         const y = node.y + parallaxY;
         const color = node.blush ? "232, 180, 192" : "244, 247, 251";
         if (node.bokeh) {
-          const halo = ctx.createRadialGradient(x, y, 0, x, y, node.r * 7);
-          halo.addColorStop(0, `rgba(${color}, 0.55)`);
+          const halo = ctx.createRadialGradient(x, y, 0, x, y, node.r * 3);
+          halo.addColorStop(0, `rgba(${color}, 0.28)`);
           halo.addColorStop(1, `rgba(${color}, 0)`);
           ctx.fillStyle = halo;
           ctx.beginPath();
