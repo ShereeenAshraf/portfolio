@@ -41,12 +41,20 @@ export function Projects() {
   useEffect(() => {
     const root = document.getElementById("work");
     if (!root) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(Boolean(entry?.isIntersecting)),
-      { threshold: 0 },
-    );
-    observer.observe(root);
-    return () => observer.disconnect();
+    const update = () => {
+      const rect = root.getBoundingClientRect();
+      const overlap = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+      const next = overlap > window.innerHeight * 0.55;
+      setInView((current) => (current === next ? current : next));
+    };
+    const frame = requestAnimationFrame(update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   useEffect(() => {
@@ -189,7 +197,10 @@ function Device({ project, priority }: { project: Project; priority: boolean }) 
   return (
     <div className="device-stack">
       <div className={laptop ? "device device-laptop" : "device device-phone"}>
-        <div className="device-screen">{screen}</div>
+        <div className="device-screen">
+          {screen}
+          {laptop ? null : <span className="phone-gloss" aria-hidden="true" />}
+        </div>
         {laptop ? <div className="device-base" aria-hidden="true" /> : null}
       </div>
       <div className="device-reflect" aria-hidden="true">
@@ -220,24 +231,62 @@ function Screen({ project, priority }: { project: Project; priority: boolean }) 
 
 function ChatMock() {
   return (
-    <div className="mock-ui mock-chat" aria-hidden="true">
-      <p>Chat</p>
-      <span className="bubble in">Hello, how can I help today?</span>
-      <span className="bubble out">Show me a calm evening plan.</span>
-      <span className="bubble in">A short walk, then dinner at eight.</span>
-      <span className="composer" />
+    <div className="chat-app" aria-hidden="true">
+      <header>
+        <span className="chat-avatar" />
+        <span>
+          <strong>AI Assistant</strong>
+          <em>Online</em>
+        </span>
+        <i className="online-dot" />
+      </header>
+      <div className="chat-thread">
+        <p className="bubble ai">Hello. How can I help today?</p>
+        <p className="bubble me">Plan a calm evening.</p>
+        <p className="bubble ai">A short walk, then dinner at eight.</p>
+        <p className="typing" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </p>
+      </div>
+      <div className="chat-bar">
+        <span>Message</span>
+        <b>↑</b>
+      </div>
     </div>
   );
 }
 
 function StoreMock() {
+  const items = [
+    ["Blush", "120"],
+    ["Pearl", "86"],
+    ["Ink", "140"],
+    ["Rose", "98"],
+  ];
   return (
-    <div className="mock-ui mock-store" aria-hidden="true">
-      <p>New in</p>
-      <span />
-      <span />
-      <span />
-      <span />
+    <div className="shop-app" aria-hidden="true">
+      <header>
+        <strong>Collection</strong>
+        <span>♡</span>
+      </header>
+      <div className="shop-search">Search</div>
+      <div className="shop-chips">
+        <span>New</span>
+        <span>Coats</span>
+        <span>Dresses</span>
+      </div>
+      <div className="shop-grid">
+        {items.map(([tone, price]) => (
+          <article key={tone}>
+            <i data-tone={tone} />
+            <p>{tone}</p>
+            <small>{price}</small>
+            <span>♡</span>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }

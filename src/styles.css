@@ -1191,16 +1191,16 @@ h2 {
   box-shadow: 0 0 18px rgba(242, 184, 204, 0.45);
 }
 
-.ai-flow { padding: 4.2rem 0 3rem; min-height: calc(100vh - 4rem); }
-.ai-flow h2 { margin: 0.2rem 0 0; font-family: var(--display); font-weight: 500; font-size: clamp(3rem, 6vw, 4.8rem); }
+.ai-flow { padding: 5.4rem 0 2.2rem; }
+.ai-flow h2 { margin: 0.15rem 0 0; font-family: var(--display); font-weight: 500; font-size: clamp(2.7rem, 5vw, 4rem); }
+.ai-flow .section-intro { max-width: 42rem; margin-top: 0.55rem; }
 .ai-flow-stage {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+  gap: 3.2rem;
   align-items: center;
-  margin-top: 2rem;
-  min-height: 420px;
+  margin-top: 1.35rem;
 }
 .prompt-card, .login-card {
   border-radius: 22px;
@@ -1209,7 +1209,7 @@ h2 {
   box-shadow: 0 0 40px rgba(232, 180, 192, 0.08);
   backdrop-filter: blur(12px);
 }
-.prompt-card { padding: 1.4rem 1.3rem 1.2rem; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+.prompt-card { padding: 1.2rem 1.2rem 1.05rem; min-height: 188px; display: flex; flex-direction: column; justify-content: space-between; }
 .prompt-card p { margin: 0; min-height: 3rem; font-size: 1.05rem; }
 .generate, .login-btn {
   align-self: flex-end;
@@ -1230,18 +1230,18 @@ h2 {
   opacity: 0;
 }
 .ai-stream.is-on { opacity: 1; }
-.login-card { padding: 1.5rem 1.3rem 1.3rem; display: grid; gap: 0.7rem; }
+.login-card { padding: 1.15rem 1.15rem 1.05rem; display: grid; gap: 0.5rem; }
 .login-card h3, .login-card label, .remember, .login-btn { opacity: 0; transform: translateY(8px); }
 .login-card .is-on { opacity: 1; transform: none; transition: opacity 0.45s ease, transform 0.45s ease; }
-.login-card h3 { margin: 0 0 0.4rem; font-family: var(--display); font-size: 2rem; }
+.login-card h3 { margin: 0 0 0.2rem; font-family: var(--display); font-size: 1.75rem; }
 .login-card label, .remember {
   display: block;
-  padding: 0.7rem 0.8rem;
+  padding: 0.55rem 0.75rem;
   border-radius: 12px;
   background: rgba(244, 247, 251, 0.08);
 }
 .login-btn { justify-self: stretch; text-align: center; }
-.ai-chips { display: flex; gap: 0.5rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.ai-chips { display: flex; gap: 0.5rem; margin: 0.85rem 0 0; padding: 0; list-style: none; }
 .ai-chips li { padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid rgba(244, 247, 251, 0.16); font-size: 0.85rem; }
 
 .contact-stage {

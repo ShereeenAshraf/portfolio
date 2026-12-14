@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About.tsx";
+import { AiWorkflow } from "./components/AiWorkflow.tsx";
 import { BackToTop } from "./components/BackToTop.tsx";
 import { Contact } from "./components/Contact.tsx";
 import { Experience } from "./components/Experience.tsx";
@@ -11,7 +12,6 @@ import { Nav } from "./components/Nav.tsx";
 import { Projects } from "./components/Projects.tsx";
 import { Skills } from "./components/Skills.tsx";
 import { SmoothScroll } from "./components/SmoothScroll.tsx";
-import { Story } from "./components/Story.tsx";
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -44,10 +44,10 @@ export default function App() {
         <Hero play={ready} />
         <Marquee />
         <About />
-        <Experience />
         <Projects />
+        <Experience />
         <Skills />
-        <Story />
+        <AiWorkflow />
         <Contact />
       </main>
       <Footer />

@@ -1,0 +1,65 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const prompt = "Design a login card with a soft gradient";
+
+export function AiWorkflow() {
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const [typed, setTyped] = useState(reduced ? prompt : "");
+  const [progress, setProgress] = useState(reduced ? 1 : 0);
+
+  useEffect(() => {
+    const section = ref.current;
+    if (!section || reduced) return;
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top 78%",
+      end: "top 20%",
+      scrub: 0.6,
+      onUpdate: (self) => {
+        const value = self.progress;
+        setProgress(value);
+        setTyped(prompt.slice(0, Math.floor(value * prompt.length * 1.35)));
+      },
+    });
+    return () => trigger.kill();
+  }, [reduced]);
+
+  const show = (at: number) => progress >= at;
+
+  return (
+    <section id="ai" className="ai-flow" ref={ref} aria-labelledby="ai-heading">
+      <div className="wrap">
+        <p className="kicker">AI workflow</p>
+        <h2 id="ai-heading">From prompt to interface</h2>
+        <p className="section-intro">
+          Working with AI agents and Cursor to ship faster. The craft stays in the code. The agents help me move from a design to a working interface.
+        </p>
+        <div className="ai-flow-stage">
+          <div className="prompt-card">
+            <p>{typed || " "}</p>
+            <span className={show(0.42) ? "generate is-on" : "generate"}>Generate</span>
+          </div>
+          <div className={show(0.38) ? "ai-stream is-on" : "ai-stream"} aria-hidden="true" />
+          <article className="login-card" aria-hidden="true">
+            <h3 className={show(0.48) ? "is-on" : ""}>Welcome back</h3>
+            <label className={show(0.58) ? "is-on" : ""}>Email address</label>
+            <label className={show(0.68) ? "is-on" : ""}>Password</label>
+            <span className={show(0.78) ? "remember is-on" : "remember"}>Remember me</span>
+            <span className={show(0.88) ? "login-btn is-on" : "login-btn"}>Login</span>
+          </article>
+        </div>
+        <ul className="ai-chips" aria-label="Tools in this demo">
+          <li>Figma</li>
+          <li>Cursor</li>
+          <li>React</li>
+        </ul>
+      </div>
+    </section>
+  );
+}
