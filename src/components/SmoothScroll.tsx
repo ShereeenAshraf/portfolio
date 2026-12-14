@@ -1,6 +1,10 @@
 import { useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { useEffect } from "react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function SmoothScroll() {
   const reduced = useReducedMotion();
@@ -9,17 +13,16 @@ export function SmoothScroll() {
     if (reduced) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.15,
       smoothWheel: true,
-      wheelMultiplier: 0.9,
+      wheelMultiplier: 0.85,
     });
-
-    let frame = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    frame = requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     const onClick = (event: MouseEvent) => {
       const target = event.target;
@@ -31,13 +34,13 @@ export function SmoothScroll() {
       const el = document.querySelector(hash);
       if (!(el instanceof HTMLElement)) return;
       event.preventDefault();
-      lenis.scrollTo(el, { offset: -84 });
+      lenis.scrollTo(el, { offset: -80 });
     };
 
     document.addEventListener("click", onClick);
     return () => {
-      cancelAnimationFrame(frame);
       document.removeEventListener("click", onClick);
+      gsap.ticker.remove(tick);
       lenis.destroy();
     };
   }, [reduced]);

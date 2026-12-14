@@ -14,7 +14,7 @@ export function Intro({ onDone }: { onDone: (done: boolean) => void }) {
     const timer = window.setTimeout(() => {
       setShow(false);
       onDone(true);
-    }, 1500);
+    }, 2200);
     return () => window.clearTimeout(timer);
   }, [reduced, onDone]);
 
@@ -25,15 +25,21 @@ export function Intro({ onDone }: { onDone: (done: boolean) => void }) {
       {visible ? (
         <motion.div
           className="intro"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.55, ease: "easeInOut" } }}
+          initial={{ y: 0 }}
+          exit={{ y: "-100%", transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] } }}
           role="presentation"
         >
+          <motion.span
+            className="intro-line"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          />
           <motion.p
             className="intro-mark"
-            initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45, duration: 0.6, ease: "easeOut" }}
           >
             SA
           </motion.p>
@@ -41,7 +47,7 @@ export function Intro({ onDone }: { onDone: (done: boolean) => void }) {
             className="intro-name"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.35, duration: 0.5 }}
+            transition={{ delay: 0.85, duration: 0.5 }}
           >
             Shereen Ashraf
           </motion.p>
