@@ -48,18 +48,19 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const count = hero
         ? Math.round(Math.min(190, Math.max(140, width / 8)))
-        : right || field
+        : right
+          ? Math.round(Math.min(320, Math.max(240, width / 4.5)))
+          : field
           ? Math.round(Math.min(210, Math.max(150, width / 7)))
           : Math.round(Math.min(150, Math.max(110, width / 10)));
       nodes = Array.from({ length: count }, () => {
         let x = hero
           ? width * (0.48 + Math.random() * 0.52)
           : right
-            ? width * (0.4 + Math.random() * 0.6)
+            ? width * (0.58 + Math.random() * 0.4)
             : Math.random() * width;
-        if (!hero && Math.random() < 0.62) {
+        if (!hero && !right && Math.random() < 0.62) {
           x = Math.random() < 0.5 ? Math.random() * width * 0.22 : width * (0.78 + Math.random() * 0.22);
-          if (right) x = width * (0.55 + Math.random() * 0.45);
         }
         return {
           x,

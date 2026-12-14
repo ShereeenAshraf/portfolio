@@ -28,9 +28,8 @@ export function About() {
         <motion.div className="about-copy" {...rise}>
           <p className="kicker">About</p>
           <h2 id="about-heading">
-            Designing interfaces
-            <br />
-            that feel effortless.
+            <span>Designing interfaces</span>
+            <span>that feel effortless.</span>
           </h2>
           <span className="about-rule" aria-hidden="true" />
           <p>
@@ -66,12 +65,14 @@ export function About() {
             <br />
             Fayoum University, 2020–2024
           </p>
-          <h3>Leadership</h3>
-          <ul>
-            {pills.map((pill) => (
-              <li key={pill}>{pill}</li>
-            ))}
-          </ul>
+          <div className="about-lead">
+            <h3>Leadership</h3>
+            <ul>
+              {pills.map((pill) => (
+                <li key={pill}>{pill}</li>
+              ))}
+            </ul>
+          </div>
         </motion.article>
       </div>
     </section>
