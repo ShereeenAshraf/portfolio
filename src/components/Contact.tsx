@@ -28,10 +28,6 @@ export function Contact() {
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
-        <a className="contact-github" href={profile.github} target="_blank" rel="noopener noreferrer">
-          GitHub
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
       </div>
     </section>
   );

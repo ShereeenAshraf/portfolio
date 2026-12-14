@@ -8,6 +8,9 @@ import restaurant from "../assets/projects/restaurant.jpg";
 import prayer from "../assets/projects/prayer.jpg";
 import api from "../assets/projects/api.jpg";
 import cafe from "../assets/projects/cafe.jpg";
+import glowing from "../assets/projects/glowing.png";
+import boutique from "../assets/projects/boutique.png";
+import feane from "../assets/projects/feane.png";
 import { filters, projects, type Project } from "../content.ts";
 import { Constellation } from "./Constellation.tsx";
 
@@ -20,6 +23,9 @@ const images: Record<string, string> = {
   prayer,
   api,
   cafe,
+  glowing,
+  boutique,
+  feane,
 };
 
 const alts: Record<string, string> = {
@@ -29,6 +35,9 @@ const alts: Record<string, string> = {
   prayer: "The prayer times app showing salah times for Cairo.",
   api: "The Django REST browsable API listing products.",
   cafe: "The cake and coffee landing page hero.",
+  glowing: "The Glowing skincare storefront, with a hero banner and product photography.",
+  boutique: "A fashion catalog with product cards, prices, and add-to-cart buttons.",
+  feane: "The Feane restaurant homepage, with a featured dish and an order button.",
 };
 
 export function Projects() {
@@ -171,13 +180,15 @@ export function Projects() {
                   </div>
                 </div>
                 <div className="stage-copy">
-                  <p className="stage-label">{project.label}</p>
                   <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
-                  <Badges project={project} />
                   <h3>{project.title}</h3>
+                  <p className="stage-label">{project.label}</p>
                   <p>{project.line}</p>
                   {project.summary !== project.line ? <p>{project.summary}</p> : null}
-                  <Tags project={project} />
+                  <div className="stage-meta">
+                    <Tags project={project} />
+                    <Badges project={project} />
+                  </div>
                   <ProjectLink project={project} />
                 </div>
               </div>
@@ -336,9 +347,17 @@ function Tags({ project }: { project: Project }) {
 function ProjectLink({ project }: { project: Project }) {
   if (!project.href || !project.linkLabel) return null;
   return (
-    <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">
-      {project.linkLabel}
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
+    <div className="stage-links">
+      <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">
+        {project.linkLabel}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+      {project.secondHref && project.secondLabel ? (
+        <a className="text-link" href={project.secondHref} target="_blank" rel="noopener noreferrer">
+          {project.secondLabel}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : null}
+    </div>
   );
 }

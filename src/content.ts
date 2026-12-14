@@ -9,6 +9,8 @@ export type Project = {
   category: Category;
   href?: string;
   linkLabel?: string;
+  secondHref?: string;
+  secondLabel?: string;
   badges?: readonly string[];
   featured?: boolean;
   confidential?: boolean;
@@ -127,6 +129,46 @@ export const projects: readonly Project[] = [
     badges: ["Confidential", "Team project"],
     confidential: true,
     mock: "store",
+  },
+  {
+    id: "glowing",
+    title: "Glowing Skincare",
+    summary:
+      "A responsive skincare storefront with a hero banner, collections, product grids, offers and a blog, plus a mobile menu, sticky header and scroll-reveal effects.",
+    line: "A responsive skincare storefront with a hero banner, collections, product grids, offers and a blog, plus a mobile menu, sticky header and scroll-reveal effects.",
+    label: "Web · Front-end",
+    tags: ["HTML", "CSS", "JavaScript"],
+    frame: "laptop",
+    category: "Web",
+    href: "https://shereeenashraf.github.io/Glowing_website/",
+    linkLabel: "Live demo",
+    secondHref: "https://github.com/ShereeenAshraf/Glowing_website",
+    secondLabel: "GitHub",
+  },
+  {
+    id: "boutique",
+    title: "Boutique E-Commerce",
+    summary:
+      "A Django online store for women's fashion, with a product catalog, a cookie-based cart for guests, AJAX cart updates and a checkout that saves the shipping address.",
+    line: "A Django online store for women's fashion, with a product catalog, a cookie-based cart for guests, AJAX cart updates and a checkout that saves the shipping address.",
+    label: "Full-stack · Django",
+    tags: ["Django", "Python", "JavaScript", "Bootstrap"],
+    frame: "laptop",
+    category: "Web",
+    href: "https://github.com/ShereeenAshraf/Ecommerce-websit",
+    linkLabel: "GitHub",
+  },
+  {
+    id: "feane",
+    title: "Feane Restaurant",
+    summary: "A Django restaurant website with a database-driven menu filtered by category and a table booking form.",
+    line: "A Django restaurant website with a database-driven menu filtered by category and a table booking form.",
+    label: "Web app · Django",
+    tags: ["Django", "Python", "Bootstrap", "jQuery"],
+    frame: "laptop",
+    category: "Web",
+    href: "https://github.com/ShereeenAshraf/Fast_food_websit_django",
+    linkLabel: "GitHub",
   },
   {
     id: "rocket",

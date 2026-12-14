@@ -40,17 +40,21 @@ export function AiWorkflow() {
         <div className="ai-lead">
           <p className="kicker">AI workflow</p>
           <h2 id="ai-heading">From prompt to interface</h2>
-          <p className="section-intro">
-            Working with AI agents and Cursor to ship faster. The craft stays in the code. The agents help me move from a design to a working interface.
-          </p>
         </div>
         <div className="ai-flow-stage">
-          <div className="prompt-card">
-            <p>
-              {typed || "\u00a0"}
-              <span className="caret" aria-hidden="true" />
-            </p>
-            <span className={show(0.42) ? "generate is-on" : "generate"}>Generate</span>
+          <div className="ai-prompt-col">
+            <div className="prompt-card">
+              <p>
+                {typed || "\u00a0"}
+                <span className="caret" aria-hidden="true" />
+              </p>
+              <span className={show(0.42) ? "generate is-on" : "generate"}>Generate</span>
+            </div>
+            <ul className="ai-chips" aria-label="Tools in this demo">
+              <li>Figma</li>
+              <li>Cursor</li>
+              <li>React</li>
+            </ul>
           </div>
           <div className={show(0.38) ? "ai-stream is-on" : "ai-stream"} aria-hidden="true">
             <svg viewBox="0 0 480 160" preserveAspectRatio="none">
@@ -62,8 +66,8 @@ export function AiWorkflow() {
                   <stop offset="1" stopColor="rgba(242,184,204,0)" />
                 </linearGradient>
               </defs>
-              <path className="ribbon-glow" d="M8,108 C90,118 130,36 230,52 C330,68 370,124 472,64" />
-              <path className="ribbon-core" d="M8,108 C90,118 130,36 230,52 C330,68 370,124 472,64" />
+              <path className="ribbon-glow" d="M0,100 C70,110 110,18 210,36 C310,54 360,120 480,48" />
+              <path className="ribbon-core" d="M0,100 C70,110 110,18 210,36 C310,54 360,120 480,48" />
               {reduced
                 ? null
                 : [0, 0.9, 1.7].map((begin) => (
@@ -72,25 +76,20 @@ export function AiWorkflow() {
                         dur="2.7s"
                         begin={`${begin}s`}
                         repeatCount="indefinite"
-                        path="M8,108 C90,118 130,36 230,52 C330,68 370,124 472,64"
+                        path="M0,100 C70,110 110,18 210,36 C310,54 360,120 480,48"
                       />
                     </circle>
                   ))}
             </svg>
           </div>
           <article className="login-card" aria-hidden="true">
-            <h3 className={show(0.48) ? "is-on" : ""}>Welcome back</h3>
-            <label className={show(0.58) ? "is-on" : ""}>Email address</label>
+            <h3 className={show(0.48) ? "is-on" : ""}>Welcome Back</h3>
+            <label className={show(0.58) ? "is-on" : ""}>Email Address</label>
             <label className={show(0.68) ? "is-on" : ""}>Password</label>
-            <span className={show(0.78) ? "remember is-on" : "remember"}>Remember me</span>
+            <span className={show(0.78) ? "remember is-on" : "remember"}>Remember Me</span>
             <span className={show(0.88) ? "login-btn is-on" : "login-btn"}>Login</span>
           </article>
         </div>
-        <ul className="ai-chips" aria-label="Tools in this demo">
-          <li>Figma</li>
-          <li>Cursor</li>
-          <li>React</li>
-        </ul>
       </div>
     </section>
   );
