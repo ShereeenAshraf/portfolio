@@ -19,7 +19,7 @@ export function About() {
     if (!quote || reduced) return;
     const words = quote.querySelectorAll("span");
     const tween = gsap.to(words, {
-      color: "#0E0E0E",
+      color: "#F4F7FB",
       stagger: 0.08,
       ease: "none",
       scrollTrigger: {
@@ -64,7 +64,7 @@ export function About() {
               The work I care about is the last careful step: taking a design and making it a clean, pixel-accurate, performant interface. Figma, including simple interface design, supports that. So do Cursor and AI coding agents.
             </p>
             <p>
-              I also teach. At TechSeeds I teach a nine-month GameMaker track for ages 11 to 13, and programming and AI for secondary-school students.
+              I also teach. At TechSeeds I teach game development in GameMaker to young students.
             </p>
             <ul className="interest-row" aria-label="Interests">
               {interests.map((item) => (

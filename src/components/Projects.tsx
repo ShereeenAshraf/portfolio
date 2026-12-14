@@ -1,5 +1,7 @@
-import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import expertex from "../assets/projects/expertex.jpg";
 import rocket from "../assets/projects/rocket.jpg";
 import restaurant from "../assets/projects/restaurant.jpg";
@@ -7,6 +9,9 @@ import prayer from "../assets/projects/prayer.jpg";
 import api from "../assets/projects/api.jpg";
 import cafe from "../assets/projects/cafe.jpg";
 import { filters, projects, type Project } from "../content.ts";
+import { Constellation } from "./Constellation.tsx";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const images: Record<string, string> = {
   expertex,
@@ -29,16 +34,70 @@ const alts: Record<string, string> = {
 export function Projects() {
   const reduced = useReducedMotion();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
   const visible = projects.filter((project) => filter === "All" || project.category === filter);
 
+  useEffect(() => {
+    const root = document.getElementById("work");
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(Boolean(entry?.isIntersecting)),
+      { threshold: 0 },
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduced) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 861px)", () => {
+      const stages = gsap.utils.toArray<HTMLElement>("#work .stage");
+      stages.forEach((stage, index) => {
+        const rig = stage.querySelector(".stage-rig");
+        if (!(rig instanceof HTMLElement)) return;
+        const flip = index % 2 === 1;
+        gsap.fromTo(
+          rig,
+          { y: 100, scale: 0.76, rotateX: 18, rotateY: flip ? -36 : 36 },
+          {
+            y: 0,
+            scale: 1,
+            rotateX: 3,
+            rotateY: flip ? -7 : 7,
+            ease: "none",
+            scrollTrigger: {
+              trigger: stage,
+              start: "top 88%",
+              end: "bottom bottom",
+              scrub: 0.65,
+            },
+          },
+        );
+        ScrollTrigger.create({
+          trigger: stage,
+          start: "top 58%",
+          end: "bottom 42%",
+          onToggle: (self) => {
+            if (self.isActive) setActive(index);
+          },
+        });
+      });
+      ScrollTrigger.refresh();
+    });
+    return () => mm.revert();
+  }, [filter, reduced]);
+
+  const current = String(Math.min(active + 1, visible.length) || 1).padStart(2, "0");
+  const total = String(visible.length).padStart(2, "0");
+
   return (
-    <section id="work" className="band" aria-labelledby="work-heading">
-      <div className="wrap">
-        <p className="kicker">Selected work</p>
-        <h2 id="work-heading">Projects</h2>
-        <p className="section-intro">
-          Team product work, and personal projects in public. Two mobile apps are client work: the titles are generic, and there are no screenshots or repositories.
-        </p>
+    <section id="work" className="showcase" aria-labelledby="work-heading">
+      <div className="wrap showcase-head">
+        <h2 id="work-heading" className="showcase-label">
+          Selected work
+        </h2>
         <div className="filters" role="tablist" aria-label="Filter projects">
           {filters.map((item) => (
             <button
@@ -47,47 +106,52 @@ export function Projects() {
               role="tab"
               aria-selected={filter === item}
               className={filter === item ? "is-on" : ""}
-              onClick={() => setFilter(item)}
+              onClick={() => {
+                setFilter(item);
+                setActive(0);
+              }}
             >
               {item}
             </button>
           ))}
         </div>
-        <div className="case-list">
-          {visible.map((project, index) => (
-            <article className="case" key={project.id}>
-              <motion.div
-                className="case-visual"
-                initial={reduced ? false : { opacity: 0, x: index % 2 ? 28 : -28, scale: 0.97 }}
-                whileInView={{ opacity: 1, x: 0, scale: 1 }}
-                viewport={{ once: true, margin: "-8% 0px" }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <motion.div
-                  className="device-lift"
-                  whileHover={reduced ? undefined : { y: -8, rotate: index % 2 ? -0.5 : 0.5 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <Device project={project} priority={index === 0} />
-                </motion.div>
-              </motion.div>
-              <motion.div
-                className="case-copy"
-                initial={reduced ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-8% 0px" }}
-                transition={{ duration: 0.65, delay: reduced ? 0 : 0.08 }}
-              >
-                <span className="case-num">{String(index + 1).padStart(2, "0")}</span>
-                <Badges project={project} />
-                <h3>{project.title}</h3>
-                <p>{project.line}</p>
-                <Tags project={project} />
-                <ProjectLink project={project} />
-              </motion.div>
-            </article>
-          ))}
-        </div>
+      </div>
+      {visible.length > 0 ? (
+        <p className={inView ? "showcase-progress is-on" : "showcase-progress"}>
+          <span aria-hidden="true">{current}</span>
+          <span className="progress-slash" aria-hidden="true">
+            /
+          </span>
+          <span aria-hidden="true">{total}</span>
+          <span className="sr-only">
+            Project {active + 1} of {visible.length}
+          </span>
+        </p>
+      ) : null}
+      <div className="stages">
+        {visible.map((project, index) => (
+          <article className={index % 2 ? "stage is-flip" : "stage"} key={project.id}>
+            <div className="stage-pin">
+              <Constellation faint />
+              <div className="wrap stage-grid">
+                <div className="stage-visual">
+                  <span className="device-glow" aria-hidden="true" />
+                  <div className="stage-rig">
+                    <Device project={project} priority={index === 0} />
+                  </div>
+                </div>
+                <div className="stage-copy">
+                  <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
+                  <Badges project={project} />
+                  <h3>{project.title}</h3>
+                  <p>{project.line}</p>
+                  <Tags project={project} />
+                  <ProjectLink project={project} />
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -97,11 +161,14 @@ function Device({ project, priority }: { project: Project; priority: boolean }) 
   if (project.confidential) {
     return (
       <div className="device device-phone" aria-hidden="true">
-        <div className="device-screen device-screen-blur">
-          <span />
-          <span />
-          <span />
-          <span />
+        <div className="device-screen">
+          <div className="secret-ui">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
         </div>
       </div>
     );

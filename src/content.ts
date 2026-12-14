@@ -70,9 +70,8 @@ export const experience = [
     role: "Software Engineer",
     org: "Expertex",
     mark: "EX",
-    summary:
-      "Part of the team building Expertex AI's web platform and AI-powered mobile apps, working across front-end development with React and React Native.",
-    tags: ["React", "React Native", "TypeScript", "Figma", "AI agents"],
+    summary: "Part of the team building the Expertex AI web platform and mobile app.",
+    tags: ["React", "React Native", "TypeScript", "Figma", "Cursor"],
     href: profile.expertex,
     linkLabel: "Visit Expertex",
   },
@@ -80,27 +79,26 @@ export const experience = [
     id: "techseeds",
     current: true,
     dates: "Present",
-    role: "Instructor",
+    role: "Game Development Instructor",
     org: "TechSeeds",
     mark: "TS",
-    summary:
-      "Teaching a nine-month game development track in GameMaker for ages 11 to 13, plus programming and AI for secondary-school students.",
-    tags: ["Teaching", "GameMaker", "Programming", "AI"],
+    summary: "Teaching game development in GameMaker to young students.",
+    tags: ["GameMaker", "Teaching"],
   },
 ] as const;
 
 export const projects: readonly Project[] = [
   {
     id: "expertex",
-    title: "Expertex AI web platform",
+    title: "Expertex AI",
     summary:
-      "Part of the front-end team on Expertex AI, a web platform for AI product photography and video ads. The interface is React and TypeScript. The code is private.",
-    line: "Team front-end for the Expertex AI web platform.",
-    tags: ["React", "TypeScript", "Figma"],
+      "Part of the team building the Expertex AI web platform and React Native mobile app. The code is private.",
+    line: "Team project for the Expertex AI web platform and React Native mobile app.",
+    tags: ["React", "React Native", "TypeScript", "Figma"],
     frame: "laptop",
     category: "Web",
     href: profile.expertex,
-    linkLabel: "Visit Expertex",
+    linkLabel: "Live demo",
     badges: ["Team project", "Private code"],
     featured: true,
   },
@@ -140,7 +138,7 @@ export const projects: readonly Project[] = [
     frame: "phone",
     category: "Mobile",
     href: "https://github.com/ShereeenAshraf/RocketBreaker",
-    linkLabel: "View code on GitHub",
+    linkLabel: "GitHub",
   },
   {
     id: "restaurant",
@@ -151,7 +149,7 @@ export const projects: readonly Project[] = [
     frame: "laptop",
     category: "Web",
     href: "https://github.com/ShereeenAshraf/Restrant_React",
-    linkLabel: "View code on GitHub",
+    linkLabel: "GitHub",
   },
   {
     id: "prayer",
@@ -162,7 +160,7 @@ export const projects: readonly Project[] = [
     frame: "laptop",
     category: "Web",
     href: "https://github.com/ShereeenAshraf/React_Prayer_Api",
-    linkLabel: "View code on GitHub",
+    linkLabel: "GitHub",
   },
   {
     id: "api",
@@ -173,7 +171,7 @@ export const projects: readonly Project[] = [
     frame: "laptop",
     category: "Backend",
     href: "https://github.com/ShereeenAshraf/Django_Ecommerce_API_Project",
-    linkLabel: "View code on GitHub",
+    linkLabel: "GitHub",
   },
   {
     id: "cafe",
@@ -185,7 +183,7 @@ export const projects: readonly Project[] = [
     frame: "laptop",
     category: "Web",
     href: "https://github.com/ShereeenAshraf/cake-coffie_landing-page",
-    linkLabel: "View code on GitHub",
+    linkLabel: "GitHub",
   },
 ];
 

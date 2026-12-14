@@ -8,11 +8,31 @@ import { Magnetic } from "./Magnetic.tsx";
 
 const cvHref = `${import.meta.env.BASE_URL}cv.pdf`;
 const letters = "Shereen".split("");
-const snippet = `const shereen = {
-  builds: ["web", "mobile"],
-  with: ["React", "React Native", "AI agents"],
-  loves: "teaching",
-};`;
+const snippet = `type Build = "web" | "mobile";
+
+export function Studio() {
+  const stack: Build[] = ["web", "mobile"];
+  return <Canvas stack={stack} glow="blush" />;
+}`;
+const keywords = new Set(["const", "let", "type", "export", "function", "return"]);
+
+function highlight(source: string) {
+  const parts = source.split(/("[^"]*"|'[^']*'|\b(?:const|let|type|export|function|return)\b|[{}()[\],.;:=<>|]|\s+)/);
+  return parts
+    .filter((part) => part !== "")
+    .map((part, index) => {
+      let cls = "tok";
+      if (part.startsWith('"') || part.startsWith("'")) cls = "tok tok-str";
+      else if (keywords.has(part)) cls = "tok tok-key";
+      else if (/^[A-Z]/.test(part)) cls = "tok tok-type";
+      else if (/^[{}()[\],.;:=<>|]$/.test(part)) cls = "tok tok-punct";
+      return (
+        <span key={`${index}-${part}`} className={cls}>
+          {part}
+        </span>
+      );
+    });
+}
 
 export function Hero({ play }: { play: boolean }) {
   const reduced = useReducedMotion();
@@ -126,9 +146,9 @@ export function Hero({ play }: { play: boolean }) {
               <i />
               <i />
               <i />
-              shereen.ts
+              Studio.tsx
             </span>
-            <code>{code}</code>
+            <code>{highlight(code)}</code>
           </motion.pre>
         </div>
 

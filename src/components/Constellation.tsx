@@ -2,21 +2,12 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef } from "react";
 
 type Node = { x: number; y: number; vx: number; vy: number };
+type Rgb = [number, number, number];
 
-function accent() {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim();
-  const hex = raw.replace("#", "");
-  if (hex.length === 6) {
-    return [
-      Number.parseInt(hex.slice(0, 2), 16),
-      Number.parseInt(hex.slice(2, 4), 16),
-      Number.parseInt(hex.slice(4, 6), 16),
-    ];
-  }
-  return [200, 169, 106];
-}
+const pearl: Rgb = [244, 247, 251];
+const blush: Rgb = [232, 180, 192];
 
-export function Constellation() {
+export function Constellation({ faint = false }: { faint?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
 
@@ -44,7 +35,9 @@ export function Constellation() {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.round(Math.min(54, Math.max(28, width / 28)));
+      const count = faint
+        ? Math.round(Math.min(26, Math.max(14, width / 48)))
+        : Math.round(Math.min(54, Math.max(28, width / 28)));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -80,9 +73,11 @@ export function Constellation() {
           const b = nodes[j];
           if (!a || !b) continue;
           const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < 140) {
-            const [gr, gg, gb] = accent();
-            ctx.strokeStyle = `rgba(${gr}, ${gg}, ${gb}, ${0.28 * (1 - d / 140)})`;
+          const reach = faint ? 110 : 150;
+          if (d < reach) {
+            const tone = (i + j) % 4 === 0 ? blush : pearl;
+            const alpha = 0.34 * (1 - d / reach);
+            ctx.strokeStyle = `rgba(${tone[0]}, ${tone[1]}, ${tone[2]}, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -91,13 +86,13 @@ export function Constellation() {
           }
         }
       }
-      for (const node of nodes) {
-        const [fr, fg, fb] = accent();
-        ctx.fillStyle = `rgba(${fr}, ${fg}, ${fb}, 0.8)`;
+      nodes.forEach((node, index) => {
+        const tone = index % 5 === 0 ? blush : pearl;
+        ctx.fillStyle = `rgba(${tone[0]}, ${tone[1]}, ${tone[2]}, ${faint ? 0.8 : 0.9})`;
         ctx.beginPath();
-        ctx.arc(node.x, node.y, 1.6, 0, Math.PI * 2);
+        ctx.arc(node.x, node.y, faint ? 1.3 : 1.8, 0, Math.PI * 2);
         ctx.fill();
-      }
+      });
     };
 
     resize();
@@ -114,20 +109,27 @@ export function Constellation() {
     window.addEventListener("resize", resize);
     parent.addEventListener("pointermove", onMove);
     parent.addEventListener("pointerleave", onLeave);
-    if (!reduced) {
-      const loop = () => {
-        draw();
-        frame = requestAnimationFrame(loop);
-      };
+    let visible = true;
+    const loop = () => {
+      frame = 0;
+      if (!visible) return;
+      draw();
       frame = requestAnimationFrame(loop);
-    }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+      if (visible && !frame && !reduced) frame = requestAnimationFrame(loop);
+    });
+    observer.observe(canvas);
+    if (!reduced) frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       parent.removeEventListener("pointermove", onMove);
       parent.removeEventListener("pointerleave", onLeave);
     };
-  }, [reduced]);
+  }, [faint, reduced]);
 
   return <canvas ref={canvasRef} className="constellation" aria-hidden="true" />;
 }
