@@ -17,7 +17,7 @@ const snippet = `const shereen = {
 export function Hero({ play }: { play: boolean }) {
   const reduced = useReducedMotion();
   const typedRole = useTypewriter(roles, Boolean(play) && !reduced);
-  const typedCode = useTypewriter([snippet], Boolean(play) && !reduced, 18, false);
+  const code = useTypedSnippet(snippet, !reduced);
   const rotateX = useMotionValue(0);
   const rotateY = useMotionValue(0);
   const shiftX = useSpring(rotateX, { stiffness: 80, damping: 20 });
@@ -128,7 +128,7 @@ export function Hero({ play }: { play: boolean }) {
               <i />
               shereen.ts
             </span>
-            <code>{reduced ? snippet : typedCode}</code>
+            <code>{code}</code>
           </motion.pre>
         </div>
 
@@ -152,6 +152,29 @@ export function Hero({ play }: { play: boolean }) {
       </a>
     </section>
   );
+}
+
+function useTypedSnippet(snippet: string, animate: boolean) {
+  const [text, setText] = useState(snippet);
+
+  useEffect(() => {
+    if (!animate) return;
+    let i = 0;
+    let timer = 0;
+    const step = () => {
+      i += 6;
+      if (i >= snippet.length) {
+        setText(snippet);
+        return;
+      }
+      setText(snippet.slice(0, i));
+      timer = window.setTimeout(step, 8);
+    };
+    timer = window.setTimeout(step, 40);
+    return () => window.clearTimeout(timer);
+  }, [animate, snippet]);
+
+  return text;
 }
 
 function useTypewriter(words: readonly string[], enabled: boolean, speed = 62, loop = true) {
