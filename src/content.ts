@@ -45,8 +45,6 @@ export const nav = [
 
 export const facts = [
   { value: 20, suffix: "", label: "Public repositories" },
-  { value: 6, suffix: "", label: "Certificates" },
-  { value: 9, suffix: "", label: "Month GameMaker track" },
 ] as const;
 
 export const marquee = [
@@ -84,7 +82,7 @@ export const experience = [
     role: "Game Development Instructor",
     org: "TechSeeds",
     mark: "TS",
-    summary: "Teaching game development in GameMaker to young students.",
+    summary: "Teaching game development in GameMaker to kids.",
     tags: ["GameMaker", "Teaching"],
   },
 ] as const;

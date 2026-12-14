@@ -64,7 +64,7 @@ export function About() {
               The work I care about is the last careful step: taking a design and making it a clean, pixel-accurate, performant interface. Figma, including simple interface design, supports that. So do Cursor and AI coding agents.
             </p>
             <p>
-              I also teach. At TechSeeds I teach game development in GameMaker to young students.
+              I also teach. At TechSeeds I teach game development in GameMaker to kids.
             </p>
             <ul className="interest-row" aria-label="Interests">
               {interests.map((item) => (
