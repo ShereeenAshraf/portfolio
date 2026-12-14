@@ -133,7 +133,7 @@ export function Projects() {
                 }}
               >
                 <motion.div
-                  className="stage-visual"
+                  className={project.frame === "phone" ? "stage-visual is-phone" : "stage-visual"}
                   initial={reduced ? false : { x: dir * 48, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -233,14 +233,14 @@ function Device({ project, priority }: { project: Project; priority: boolean }) 
         </div>
         {laptop ? <div className="device-base" aria-hidden="true" /> : null}
       </div>
-      <div className="device-reflect" aria-hidden="true">
-        <div className={laptop ? "device device-laptop" : "device device-phone"}>
+      {laptop ? <div className="device-reflect" aria-hidden="true">
+        <div className="device device-laptop">
           <div className="device-screen">
             <Screen project={project} priority={false} />
           </div>
-          {laptop ? <div className="device-base" aria-hidden="true" /> : null}
+          <div className="device-base" aria-hidden="true" />
         </div>
-      </div>
+      </div> : null}
     </div>
   );
 }
