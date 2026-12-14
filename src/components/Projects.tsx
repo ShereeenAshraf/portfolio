@@ -1,8 +1,6 @@
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useCallback, useEffect, useState, type KeyboardEvent, type PointerEvent } from "react";
 import expertex from "../assets/projects/expertex.jpg";
 import rocket from "../assets/projects/rocket.jpg";
 import restaurant from "../assets/projects/restaurant.jpg";
@@ -13,11 +11,8 @@ import glowing from "../assets/projects/glowing.png";
 import boutique from "../assets/projects/boutique.png";
 import feane from "../assets/projects/feane.png";
 import { filters, projects, type Project } from "../content.ts";
-import { Constellation } from "./Constellation.tsx";
 import { brands, tagIcons } from "../brand-marks.ts";
 import { BrandIcon } from "./icons.tsx";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const images: Record<string, string> = {
   expertex,
@@ -43,98 +38,60 @@ const alts: Record<string, string> = {
   feane: "The Feane restaurant homepage, with a featured dish and an order button.",
 };
 
+function tiltDevice(event: PointerEvent<HTMLDivElement>) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = event.currentTarget.querySelector(".tilt-layer") as HTMLElement | null;
+  if (!layer) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  layer.style.transform = `rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 14).toFixed(2)}deg)`;
+}
+
 export function Projects() {
   const reduced = useReducedMotion();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
-  const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [paused, setPaused] = useState(false);
   const visible = projects.filter((project) => filter === "All" || project.category === filter);
+  const count = visible.length;
+  const safe = count === 0 ? 0 : index % count;
+  const project = visible[safe];
+
+  const go = useCallback((step: number) => {
+    if (count < 2) return;
+    setDir(step > 0 ? 1 : -1);
+    setIndex((current) => (current + step + count) % count);
+  }, [count]);
 
   useEffect(() => {
-    const root = document.getElementById("work");
-    if (!root) return;
-    const update = () => {
-      const rect = root.getBoundingClientRect();
-      const overlap = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
-      const next = overlap > window.innerHeight * 0.55;
-      setInView((current) => (current === next ? current : next));
-    };
-    const frame = requestAnimationFrame(update);
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, []);
+    if (reduced || paused || count < 2) return;
+    const timer = window.setInterval(() => go(1), 6000);
+    return () => window.clearInterval(timer);
+  }, [reduced, paused, count, go]);
 
-  useEffect(() => {
-    if (reduced) return;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 861px)", () => {
-      const stages = gsap.utils.toArray<HTMLElement>("#work .stage");
-      stages.forEach((stage, index) => {
-        const rig = stage.querySelector(".stage-rig");
-        if (!(rig instanceof HTMLElement)) return;
-        const grid = stage.querySelector(".stage-grid");
-        if (grid instanceof HTMLElement) {
-          const fade = gsap.timeline({
-            scrollTrigger: {
-              trigger: stage,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.65,
-            },
-          });
-          fade
-            .fromTo(
-              grid,
-              { autoAlpha: 0, filter: "blur(12px)", y: 72 },
-              { autoAlpha: 1, filter: "blur(0px)", y: 0, duration: 0.34, ease: "none" },
-            )
-            .to(grid, { autoAlpha: 0, filter: "blur(14px)", y: -48, duration: 0.28, ease: "none" }, 0.72);
-        }
-        gsap.fromTo(
-          rig,
-          { y: 64, scale: 0.86, rotateX: 16, rotateY: 34 },
-          {
-            y: 22,
-            scale: 1,
-            rotateX: 10,
-            rotateY: 26,
-            ease: "none",
-            scrollTrigger: {
-              trigger: stage,
-              start: "top bottom",
-              end: "center center",
-              scrub: 0.7,
-            },
-          },
-        );
-        ScrollTrigger.create({
-          trigger: stage,
-          start: "top 58%",
-          end: "bottom 42%",
-          onToggle: (self) => {
-            if (self.isActive) setActive(index);
-          },
-        });
-      });
-      ScrollTrigger.refresh();
-    });
-    return () => mm.revert();
-  }, [filter, reduced]);
+  const onKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "ArrowRight") go(1);
+    if (event.key === "ArrowLeft") go(-1);
+  };
 
-  const current = String(Math.min(active + 1, visible.length) || 1).padStart(2, "0");
-  const total = String(visible.length).padStart(2, "0");
+  const current = String(safe + 1).padStart(2, "0");
+  const total = String(count).padStart(2, "0");
 
   return (
-    <section id="work" className="showcase" aria-labelledby="work-heading">
+    <section
+      id="work"
+      className="showcase"
+      aria-labelledby="work-heading"
+      tabIndex={0}
+      onKeyDown={onKey}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+    >
       <div className="wrap showcase-head">
-        <h2 id="work-heading" className="showcase-label">
-          Selected work
-        </h2>
+        <p className="kicker">Work</p>
+        <h2 id="work-heading">Selected work</h2>
         <div className="filters" role="tablist" aria-label="Filter projects">
           {filters.map((item) => (
             <button
@@ -145,7 +102,7 @@ export function Projects() {
               className={filter === item ? "is-on" : ""}
               onClick={() => {
                 setFilter(item);
-                setActive(0);
+                setIndex(0);
               }}
             >
               {item}
@@ -153,52 +110,111 @@ export function Projects() {
           ))}
         </div>
       </div>
-      {visible.length > 0 ? (
-        <div className={inView ? "showcase-meter is-on" : "showcase-meter"}>
-          <p className="showcase-progress">
-            <span aria-hidden="true">{current}</span>
-            <span className="progress-slash" aria-hidden="true">
-              /
-            </span>
-            <span aria-hidden="true">{total}</span>
-            <span className="sr-only">
-              Project {active + 1} of {visible.length}
-            </span>
-          </p>
-          <div className="rail" aria-hidden="true">
-            <span style={{ height: `${(Math.min(active + 1, visible.length) / visible.length) * 100}%` }} />
-          </div>
-        </div>
-      ) : null}
-      <div className="stages">
-        {visible.map((project, index) => (
-          <article className="stage" key={project.id}>
-            <div className="stage-pin">
-              <Constellation variant="stage" />
-              <div className="wrap stage-grid">
-                <div className="stage-visual">
-                  <span className="device-glow" aria-hidden="true" />
+
+      {project ? (
+        <div className="wrap slider">
+          <div className="slider-stage">
+            <AnimatePresence mode="wait" custom={dir}>
+              <motion.article
+                key={project.id}
+                className="stage-grid slider-slide"
+                custom={dir}
+                initial={reduced ? false : { opacity: 0, x: dir * 28 }}
+                animate={{ opacity: 1, x: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }}
+                exit={reduced ? undefined : { opacity: 0, x: dir * -20, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
+                onPointerDown={(event) => {
+                  event.currentTarget.dataset.x = String(event.clientX);
+                }}
+                onPointerUp={(event) => {
+                  const start = Number(event.currentTarget.dataset.x || event.clientX);
+                  const delta = event.clientX - start;
+                  if (delta < -70) go(1);
+                  if (delta > 70) go(-1);
+                }}
+              >
+                <motion.div
+                  className={project.frame === "phone" ? "stage-visual slide-card is-phone" : "stage-visual slide-card"}
+                  initial={reduced ? false : { x: dir * 48, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  onPointerMove={tiltDevice}
+                  onPointerLeave={(event) => {
+                    const layer = event.currentTarget.querySelector(".tilt-layer") as HTMLElement | null;
+                    if (layer) layer.style.transform = "";
+                  }}
+                >
                   <div className="stage-rig">
-                    <Device project={project} priority={index === 0} />
+                    <div className="tilt-layer">
+                      <Device project={project} priority={safe === 0} />
+                    </div>
                   </div>
-                </div>
+                </motion.div>
                 <div className="stage-copy">
-                  <span className="stage-num">{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{project.title}</h3>
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={current}
+                      className="stage-num"
+                      initial={reduced ? false : { y: 36, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -28, opacity: 0 }}
+                      transition={{ duration: 0.4 }}
+                    >
+                      {current}
+                    </motion.span>
+                  </AnimatePresence>
+                  <motion.h3
+                    initial={reduced ? false : { y: 16, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.08 }}
+                  >
+                    {project.title}
+                  </motion.h3>
                   <p className="stage-label">{project.label}</p>
                   <p>{project.line}</p>
-                  {project.summary !== project.line ? <p>{project.summary}</p> : null}
                   <div className="stage-meta">
                     <Tags project={project} />
                     <Badges project={project} />
                   </div>
                   <ProjectLink project={project} />
                 </div>
-              </div>
+              </motion.article>
+            </AnimatePresence>
+          </div>
+
+          <div className="slider-controls">
+            <button type="button" className="slider-arrow" onClick={() => go(-1)} aria-label="Previous project">
+              <ArrowLeft size={18} strokeWidth={1.5} />
+            </button>
+            <div className="slider-progress" aria-hidden="true">
+              <span style={{ width: `${((safe + 1) / count) * 100}%` }} />
             </div>
-          </article>
-        ))}
-      </div>
+            <p className="showcase-progress">
+              <span>{current}</span>
+              <span className="progress-slash">/</span>
+              <span>{total}</span>
+            </p>
+            <button type="button" className="slider-arrow" onClick={() => go(1)} aria-label="Next project">
+              <ArrowRight size={18} strokeWidth={1.5} />
+            </button>
+          </div>
+          <div className="slider-dots" role="tablist" aria-label="Project slides">
+            {visible.map((item, dot) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={dot === safe}
+                aria-label={item.title}
+                className={dot === safe ? "is-on" : ""}
+                onClick={() => {
+                  setDir(dot > safe ? 1 : -1);
+                  setIndex(dot);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -216,14 +232,14 @@ function Device({ project, priority }: { project: Project; priority: boolean }) 
         </div>
         {laptop ? <div className="device-base" aria-hidden="true" /> : null}
       </div>
-      <div className="device-reflect" aria-hidden="true">
-        <div className={laptop ? "device device-laptop" : "device device-phone"}>
+      {laptop ? <div className="device-reflect" aria-hidden="true">
+        <div className="device device-laptop">
           <div className="device-screen">
             <Screen project={project} priority={false} />
           </div>
-          {laptop ? <div className="device-base" aria-hidden="true" /> : null}
+          <div className="device-base" aria-hidden="true" />
         </div>
-      </div>
+      </div> : null}
     </div>
   );
 }

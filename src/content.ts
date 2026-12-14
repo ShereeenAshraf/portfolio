@@ -45,21 +45,6 @@ export const nav = [
   { href: "#contact", id: "contact", label: "Contact" },
 ] as const;
 
-export const marquee = [
-  "React",
-  "React Native",
-  "TypeScript",
-  "Expo",
-  "JavaScript",
-  "Redux",
-  "Zustand",
-  "Figma",
-  "Cursor",
-  "Django",
-  "Python",
-  "REST APIs",
-] as const;
-
 export const experience = [
   {
     id: "expertex",

@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { Constellation } from "./Constellation.tsx";
-
 type Group = "Frontend" | "AI & Tools" | "Backend";
 
 type Skill = {
@@ -57,7 +55,6 @@ export function Skills() {
 
   return (
     <section id="skills" className="skill-map" aria-labelledby="skills-heading">
-      <Constellation variant="right" />
       <div className="wrap skill-layout">
         <div className="skill-copy">
           <p className="kicker">Skills</p>
@@ -117,16 +114,6 @@ export function Skills() {
             </button>
           ))}
         </div>
-      </div>
-      <div className="skill-status">
-        <p>
-          <span className="status-dot" aria-hidden="true" />
-          Available for freelance
-        </p>
-        <p className="hero-status-meta">
-          <span>Based in Fayoum, Egypt</span>
-          <span>© 2026</span>
-        </p>
       </div>
     </section>
   );

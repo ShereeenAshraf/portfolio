@@ -1,7 +1,7 @@
 import { ArrowUpRight, Download } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useRef, type PointerEvent } from "react";
 import portrait from "../assets/profile-cutout.png";
-import { Constellation } from "./Constellation.tsx";
 import { brands } from "../brand-marks.ts";
 import { BrandIcon, ReactNativeIcon } from "./icons.tsx";
 
@@ -18,14 +18,29 @@ const tools = [
 export function Hero({ play }: { play: boolean }) {
   const reduced = useReducedMotion();
   const shown = Boolean(play) || Boolean(reduced);
+  const frameRef = useRef<HTMLElement>(null);
+
+  const tilt = (event: PointerEvent<HTMLElement>) => {
+    const frame = frameRef.current;
+    if (!frame || reduced) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    frame.style.transform = `perspective(1100px) rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
+  };
 
   return (
-    <section className="hero" id="top" aria-labelledby="intro-heading">
+    <section
+      className="hero"
+      id="top"
+      aria-labelledby="intro-heading"
+      onPointerMove={tilt}
+      onPointerLeave={() => {
+        if (frameRef.current) frameRef.current.style.transform = "";
+      }}
+    >
       <div className="hero-glow hero-glow-portrait" aria-hidden="true" />
       <div className="hero-glow hero-glow-corner" aria-hidden="true" />
-      <div className="hero-vignette" aria-hidden="true" />
-      <div className="hero-grain" aria-hidden="true" />
-      <Constellation variant="hero" />
       <div className="wrap hero-stage">
         <div className="hero-copy">
           <h1 id="intro-heading">
@@ -110,7 +125,8 @@ export function Hero({ play }: { play: boolean }) {
         </div>
 
         <motion.figure
-          className="portrait-frame"
+          ref={frameRef}
+          className="portrait-frame portrait-breathe"
           initial={reduced ? false : { opacity: 0, scale: 0.92 }}
           animate={shown ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
           transition={{ delay: 0.28, duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
@@ -127,16 +143,6 @@ export function Hero({ play }: { play: boolean }) {
             decoding="async"
           />
         </motion.figure>
-      </div>
-      <div className="hero-status">
-        <p>
-          <span className="status-dot" aria-hidden="true" />
-          Available for freelance
-        </p>
-        <p className="hero-status-meta">
-          <span>Based in Fayoum, Egypt</span>
-          <span>© 2026</span>
-        </p>
       </div>
     </section>
   );

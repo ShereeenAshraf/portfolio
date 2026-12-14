@@ -7,13 +7,14 @@ type Node = {
   vx: number;
   vy: number;
   r: number;
-  bokeh: boolean;
+  depth: number;
   blush: boolean;
 };
 
 type Pulse = { a: number; b: number; t: number };
+type Ripple = { x: number; y: number; r: number; a: number };
 
-export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage" | "right" | "field" }) {
+export function Constellation() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
 
@@ -22,8 +23,6 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const parent = canvas.parentElement;
-    if (!parent) return;
 
     let width = 0;
     let height = 0;
@@ -31,181 +30,232 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
     let frame = 0;
     let tick = 0;
     const pulses: Pulse[] = [];
-    const pointer = { x: -9999, y: -9999 };
-    const hero = variant === "hero";
-    const right = variant === "right";
-    const field = variant === "field";
+    const ripples: Ripple[] = [];
+    const pointer = { x: -9999, y: -9999, on: false };
+    const scroll = { y: 0 };
 
     const resize = () => {
-      const rect = parent.getBoundingClientRect();
-      width = Math.max(1, rect.width);
-      height = Math.max(1, rect.height);
+      width = window.innerWidth;
+      height = window.innerHeight;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * ratio);
       canvas.height = Math.floor(height * ratio);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = hero
-        ? Math.round(Math.min(190, Math.max(140, width / 8)))
-        : right
-          ? Math.round(Math.min(320, Math.max(240, width / 4.5)))
-          : field
-          ? Math.round(Math.min(210, Math.max(150, width / 7)))
-          : Math.round(Math.min(150, Math.max(110, width / 10)));
-      nodes = Array.from({ length: count }, () => {
-        let x = hero
-          ? width * (0.48 + Math.random() * 0.52)
-          : right
-            ? width * (0.58 + Math.random() * 0.4)
-            : Math.random() * width;
-        if (!hero && !right && Math.random() < 0.62) {
-          x = Math.random() < 0.5 ? Math.random() * width * 0.22 : width * (0.78 + Math.random() * 0.22);
-        }
-        return {
+      const count = Math.round(Math.min(96, Math.max(64, width / 16)));
+      const next: Node[] = [];
+      while (next.length < count) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const center = Math.abs(x / width - 0.5) < 0.24 && Math.abs(y / height - 0.42) < 0.3;
+        if (center && Math.random() < 0.4) continue;
+        if (!center && Math.random() < 0.25) continue;
+        next.push({
           x,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: (Math.random() - 0.5) * 0.22,
-          r: 1 + Math.random() * 0.6,
-          bokeh: Math.random() < 0.04,
-          blush: Math.random() < 0.42,
-        };
-      });
+          y,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.5) * 0.18,
+          r: 1.1 + Math.random() * 0.5,
+          depth: 0.45 + Math.random() * 1.15,
+          blush: Math.random() < 0.4,
+        });
+      }
+      nodes = next;
+    };
+
+    const wrap = (value: number, size: number) => {
+      const mod = value % size;
+      return mod < 0 ? mod + size : mod;
+    };
+
+    const place = (node: Node) => {
+      const drift = reduced ? 0 : scroll.y * 0.045 * node.depth;
+      const y = wrap(node.y - drift, height);
+      const spin = reduced ? 0 : scroll.y * 0.00008 * node.depth;
+      const cos = Math.cos(spin);
+      const sin = Math.sin(spin);
+      const cx = width * 0.62;
+      const cy = height * 0.46;
+      const dx = node.x - cx;
+      const dy = y - cy;
+      return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+    };
+
+    const burst = (x: number, y: number) => {
+      ripples.push({ x, y, r: 10, a: 1 });
+      for (const node of nodes) {
+        const dx = node.x - x;
+        const dy = node.y - y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist < 220) {
+          const push = (1 - dist / 220) * 2.4;
+          node.vx += (dx / dist) * push;
+          node.vy += (dy / dist) * push;
+        }
+      }
     };
 
     const draw = () => {
       tick += 1;
       ctx.clearRect(0, 0, width, height);
-      const parallaxX = pointer.x < 0 ? 0 : (pointer.x - width / 2) * 0.018;
-      const parallaxY = pointer.y < 0 ? 0 : (pointer.y - height / 2) * 0.018;
-      const reach = hero ? 128 : right || field ? 136 : 124;
+      const reach = 150;
 
       if (!reduced) {
         for (const node of nodes) {
-          const dx = pointer.x - node.x;
-          const dy = pointer.y - node.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          if (dist < 180) {
-            node.vx += (dx / dist) * 0.01;
-            node.vy += (dy / dist) * 0.01;
+          if (pointer.on) {
+            const dx = pointer.x - node.x;
+            const dy = pointer.y - node.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            if (dist < 180) {
+              const force = dist < 64 ? -0.055 : 0.032;
+              node.vx += (dx / dist) * force;
+              node.vy += (dy / dist) * force;
+            }
           }
           node.x += node.vx;
           node.y += node.vy;
-          node.vx *= 0.992;
-          node.vy *= 0.992;
-          if (node.x < 0 || node.x > width) node.vx *= -1;
-          if (hero && node.x < width * 0.48) node.vx = Math.abs(node.vx) + 0.05;
-          if (right && node.x < width * 0.34) node.vx = Math.abs(node.vx) + 0.045;
-          if (node.y < 0 || node.y > height) node.vy *= -1;
-          node.x = Math.max(0, Math.min(width, node.x));
-          node.y = Math.max(0, Math.min(height, node.y));
+          node.vx *= 0.985;
+          node.vy *= 0.985;
+          if (node.x < -30 || node.x > width + 30) node.vx *= -1;
+          if (node.y < -30 || node.y > height + 30) node.vy *= -1;
         }
-        if (tick % 90 === 0 && nodes.length > 4) {
+        if (tick % 55 === 0 && nodes.length > 6) {
           const a = Math.floor(Math.random() * nodes.length);
-          let b = (a + 3 + Math.floor(Math.random() * 8)) % nodes.length;
-          const first = nodes[a];
-          const second = nodes[b];
-          if (first && second && Math.hypot(first.x - second.x, first.y - second.y) < reach) {
-            pulses.push({ a, b, t: 0 });
-          }
-          if (pulses.length > 5) pulses.shift();
+          const b = (a + 4 + Math.floor(Math.random() * 10)) % nodes.length;
+          pulses.push({ a, b, t: 0 });
+          if (pulses.length > 8) pulses.shift();
+        }
+        for (const ripple of ripples) {
+          ripple.r += 7;
+          ripple.a *= 0.94;
+        }
+        for (let i = ripples.length - 1; i >= 0; i -= 1) {
+          if ((ripples[i]?.a ?? 0) < 0.04) ripples.splice(i, 1);
         }
       }
 
-      for (let i = 0; i < nodes.length; i += 1) {
-        const a = nodes[i];
+      for (const ripple of ripples) {
+        ctx.strokeStyle = `rgba(255, 214, 224, ${ripple.a})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ripple.x, ripple.y, ripple.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      const placed = nodes.map(place);
+
+      for (let i = 0; i < placed.length; i += 1) {
+        const a = placed[i];
         if (!a) continue;
-        for (let j = i + 1; j < nodes.length; j += 1) {
-          const b = nodes[j];
+        for (let j = i + 1; j < placed.length; j += 1) {
+          const b = placed[j];
           if (!b) continue;
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d > reach) continue;
-          const edge = Math.min(a.x, b.x) / width;
-          if (hero && edge < 0.46) continue;
-          if (right && edge < 0.3) continue;
-          const fade = hero ? Math.min(1, (edge - 0.46) / 0.18) : right ? Math.min(1, (edge - 0.3) / 0.16) : 1;
-          const alpha = (0.22 - (d / reach) * 0.08) * fade;
-          ctx.strokeStyle = `rgba(244, 220, 226, ${Math.max(0.08, Math.min(0.25, alpha))})`;
-          ctx.lineWidth = 0.6;
+          const near = 1 - d / reach;
+          ctx.strokeStyle = `rgba(255, 214, 224, ${0.1 + near * 0.45})`;
+          ctx.lineWidth = 0.6 + near * 0.9;
           ctx.beginPath();
-          ctx.moveTo(a.x + parallaxX, a.y + parallaxY);
-          ctx.lineTo(b.x + parallaxX, b.y + parallaxY);
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
           ctx.stroke();
+        }
+        if (pointer.on) {
+          const d = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+          if (d < 180) {
+            ctx.strokeStyle = `rgba(255, 186, 206, ${0.75 * (1 - d / 180)})`;
+            ctx.lineWidth = 1.4;
+            ctx.shadowColor = "rgba(255, 170, 200, 0.85)";
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
         }
       }
 
       for (const pulse of pulses) {
-        pulse.t += 0.012;
-        const a = nodes[pulse.a];
-        const b = nodes[pulse.b];
+        pulse.t += 0.016;
+        const a = placed[pulse.a];
+        const b = placed[pulse.b];
         if (!a || !b) continue;
-        const x = a.x + (b.x - a.x) * pulse.t + parallaxX;
-        const y = a.y + (b.y - a.y) * pulse.t + parallaxY;
-        ctx.fillStyle = "rgba(255, 236, 242, 0.95)";
+        const x = a.x + (b.x - a.x) * pulse.t;
+        const y = a.y + (b.y - a.y) * pulse.t;
+        ctx.fillStyle = "rgba(255, 244, 246, 0.95)";
+        ctx.shadowColor = "rgba(255, 170, 200, 0.9)";
+        ctx.shadowBlur = 12;
         ctx.beginPath();
-        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
       }
       for (let i = pulses.length - 1; i >= 0; i -= 1) {
         if ((pulses[i]?.t ?? 1) >= 1) pulses.splice(i, 1);
       }
 
-      for (const node of nodes) {
-        const x = node.x + parallaxX;
-        const y = node.y + parallaxY;
-        const color = node.blush ? "232, 180, 192" : "244, 247, 251";
-        if (node.bokeh) {
-          const halo = ctx.createRadialGradient(x, y, 0, x, y, node.r * 3);
-          halo.addColorStop(0, `rgba(${color}, 0.28)`);
-          halo.addColorStop(1, `rgba(${color}, 0)`);
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(x, y, node.r * 7, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = `rgba(${color}, ${node.bokeh ? 0.95 : 0.82})`;
+      for (let i = 0; i < placed.length; i += 1) {
+        const point = placed[i];
+        const node = nodes[i];
+        if (!point || !node) continue;
+        const near = pointer.on ? Math.max(0, 1 - Math.hypot(point.x - pointer.x, point.y - pointer.y) / 180) : 0;
+        const color = near > 0.08 ? "255, 186, 206" : "255, 244, 246";
+        const haloRadius = 5 + near * 6;
+        const halo = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, haloRadius);
+        halo.addColorStop(0, `rgba(${color}, ${0.35 + near * 0.4})`);
+        halo.addColorStop(1, `rgba(${color}, 0)`);
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(x, y, node.r, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, haloRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(${color}, 0.96)`;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, node.r + near * 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
     };
 
+    const pointFrom = (event: PointerEvent) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.on = true;
+    };
+    const onDown = (event: PointerEvent) => {
+      pointFrom(event);
+      if (!reduced) burst(event.clientX, event.clientY);
+    };
+    const onUp = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") pointer.on = false;
+    };
+    const onScroll = () => {
+      scroll.y = window.scrollY;
+    };
     resize();
+    onScroll();
     draw();
-    const onMove = (event: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
-    };
-    const onLeave = () => {
-      pointer.x = -9999;
-      pointer.y = -9999;
-    };
     window.addEventListener("resize", resize);
-    parent.addEventListener("pointermove", onMove);
-    parent.addEventListener("pointerleave", onLeave);
-    let visible = true;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pointermove", pointFrom);
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
     const loop = () => {
-      frame = 0;
-      if (!visible) return;
       draw();
       frame = requestAnimationFrame(loop);
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting ?? false;
-      if (visible && !frame && !reduced) frame = requestAnimationFrame(loop);
-    });
-    observer.observe(canvas);
     if (!reduced) frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
       window.removeEventListener("resize", resize);
-      parent.removeEventListener("pointermove", onMove);
-      parent.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", pointFrom);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
-  }, [reduced, variant]);
+  }, [reduced]);
 
-  return <canvas ref={canvasRef} className="constellation" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="constellation constellation-fixed" aria-hidden="true" />;
 }

@@ -8,12 +8,18 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("about");
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
   const menuId = useId();
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? window.scrollY / max : 0;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -106,6 +112,7 @@ export function Nav() {
             <span />
           </span>
         </button>
+        <span className="nav-progress" ref={progressRef} aria-hidden="true" />
       </motion.header>
       <div id={menuId} className={open ? "mobile-menu is-open" : "mobile-menu"} hidden={!open} inert={!open}>
         <nav aria-label="Mobile">

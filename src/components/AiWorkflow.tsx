@@ -2,7 +2,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Constellation } from "./Constellation.tsx";
 import { brands } from "../brand-marks.ts";
 import { BrandIcon } from "./icons.tsx";
 
@@ -37,7 +36,6 @@ export function AiWorkflow() {
 
   return (
     <section id="ai" className="ai-flow" ref={ref} aria-labelledby="ai-heading">
-      <Constellation variant="field" />
       <div className="wrap">
         <div className="ai-lead">
           <p className="kicker">AI workflow</p>

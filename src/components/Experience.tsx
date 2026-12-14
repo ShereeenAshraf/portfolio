@@ -1,8 +1,6 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { certificates, education, experience, leadership } from "../content.ts";
-import { Constellation } from "./Constellation.tsx";
-
 export function Experience() {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -15,7 +13,6 @@ export function Experience() {
 
   return (
     <section id="experience" className="journey" aria-labelledby="experience-heading">
-      <Constellation variant="right" />
       <div className="wrap journey-layout">
         <header className="journey-intro">
           <p className="kicker">Experience</p>
