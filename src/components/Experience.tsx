@@ -34,7 +34,7 @@ export function Experience() {
               transition={{ duration: 0.55, delay: index * 0.08 }}
             >
               <span className={role.current ? "dot is-current" : "dot"} aria-hidden="true" />
-              <motion.article className="role-card" whileHover={reduced ? undefined : { y: -8 }}>
+              <motion.article className="role-card" whileHover={reduced ? undefined : { y: -4 }}>
                 <div className="role-mark" aria-hidden="true">
                   {role.mark}
                 </div>

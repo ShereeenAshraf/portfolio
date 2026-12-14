@@ -1,5 +1,7 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import expertex from "../assets/projects/expertex.jpg";
 import rocket from "../assets/projects/rocket.jpg";
 import restaurant from "../assets/projects/restaurant.jpg";
@@ -7,6 +9,8 @@ import prayer from "../assets/projects/prayer.jpg";
 import api from "../assets/projects/api.jpg";
 import cafe from "../assets/projects/cafe.jpg";
 import { filters, projects, type Project } from "../content.ts";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const images: Record<string, string> = {
   expertex,
@@ -30,79 +34,94 @@ export function Projects() {
   const reduced = useReducedMotion();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const visible = projects.filter((project) => filter === "All" || project.category === filter);
-  const featured = visible.find((project) => project.featured) ?? visible[0];
-  const rest = featured ? visible.filter((project) => project.id !== featured.id) : visible;
+
+  useEffect(() => {
+    if (reduced) return;
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1000px)", () => {
+      const track = document.querySelector<HTMLElement>(".work-track");
+      const pin = document.querySelector<HTMLElement>(".work-pin");
+      if (!track || !pin) return;
+      const tween = gsap.fromTo(
+        track,
+        { x: 0 },
+        {
+          x: () => -(track.scrollWidth - window.innerWidth + 32),
+          ease: "none",
+          scrollTrigger: {
+            trigger: pin,
+            start: "top top",
+            end: () => `+=${Math.max(track.scrollWidth - window.innerWidth, 1)}`,
+            pin: true,
+            scrub: 0.65,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+      gsap.utils.toArray<HTMLElement>(".h-card").forEach((card) => {
+        gsap.fromTo(
+          card,
+          { scale: 0.94 },
+          {
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: tween,
+              start: "left 80%",
+              end: "left 40%",
+              scrub: true,
+            },
+          },
+        );
+      });
+    });
+    return () => mm.revert();
+  }, [reduced, filter]);
 
   return (
-    <section id="work" className="band band-deep" aria-labelledby="work-heading">
-      <div className="wrap">
-        <p className="kicker">Selected work</p>
-        <h2 id="work-heading">Projects</h2>
-        <p className="section-intro">
-          Team product work, and personal projects in public. Two mobile apps are client work: the titles are generic, and there are no screenshots or repositories.
-        </p>
-        <div className="filters" role="tablist" aria-label="Filter projects">
-          {filters.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={filter === item}
-              className={filter === item ? "is-on" : ""}
-              onClick={() => setFilter(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        {featured ? <Featured project={featured} reduced={!!reduced} /> : null}
-
-        <div className="project-grid" key={filter}>
-          {rest.map((project, index) => (
-            <Tilt key={project.id} disabled={!!reduced}>
-              <motion.article
-                className="project-card"
-                initial={reduced ? false : { opacity: 0, y: 32 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-8% 0px" }}
-                transition={{ duration: 0.5, delay: reduced ? 0 : index * 0.06 }}
+    <section id="work" aria-labelledby="work-heading">
+      <div className="work-pin">
+        <div className="wrap work-head">
+          <p className="kicker">Selected work</p>
+          <h2 id="work-heading">Projects</h2>
+          <p className="section-intro">
+            Team product work, and personal projects in public. Two mobile apps are client work: the titles are generic, and there are no screenshots or repositories.
+          </p>
+          <div className="filters" role="tablist" aria-label="Filter projects">
+            {filters.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={filter === item}
+                className={filter === item ? "is-on" : ""}
+                onClick={() => setFilter(item)}
               >
-                <Visual project={project} />
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="work-track" key={filter}>
+          {visible.map((project, index) => (
+            <Tilt key={project.id} disabled={!!reduced}>
+              <article className={project.featured ? "h-card is-feature" : "h-card"}>
+                <span className="h-num">{String(index + 1).padStart(2, "0")}</span>
+                <Visual project={project} priority={index === 0} />
                 <div className="project-copy">
                   <Badges project={project} />
                   <h3>{project.title}</h3>
-                  <p className="extra">{project.summary}</p>
+                  <p>{project.summary}</p>
                   <Tags project={project} />
                   <ProjectLink project={project} />
                 </div>
-              </motion.article>
+              </article>
             </Tilt>
           ))}
         </div>
       </div>
     </section>
-  );
-}
-
-function Featured({ project, reduced }: { project: Project; reduced: boolean }) {
-  return (
-    <motion.article
-      className="featured"
-      initial={reduced ? false : { opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.6 }}
-    >
-      <Visual project={project} priority />
-      <div className="featured-copy">
-        <Badges project={project} />
-        <h3>{project.title}</h3>
-        <p>{project.summary}</p>
-        <Tags project={project} />
-        <ProjectLink project={project} />
-      </div>
-    </motion.article>
   );
 }
 

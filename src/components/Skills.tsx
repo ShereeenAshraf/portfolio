@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { languages, skillGroups } from "../content.ts";
 
 const icons = ["◇", "▣", "✎", "✦", "♡", "Aa"] as const;
@@ -10,6 +11,8 @@ export function Skills() {
       <div className="wrap">
         <p className="kicker kicker-dark">Skills</p>
         <h2 id="skills-heading">What I work with</h2>
+        <LogoRow />
+        <AiStage reduced={!!reduced} />
         <div className="skill-grid">
           {skillGroups.map((group, index) => (
             <motion.article
@@ -58,5 +61,47 @@ export function Skills() {
         </div>
       </div>
     </section>
+  );
+}
+
+const logos = ["React", "React Native", "TypeScript", "Python", "Django", "Figma", "Cursor"] as const;
+
+function LogoRow() {
+  return (
+    <ul className="logo-row" aria-label="Technologies">
+      {logos.map((name) => (
+        <li key={name}>
+          <span aria-hidden="true">{"{ }"}</span>
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AiStage({ reduced }: { reduced: boolean }) {
+  const [built, setBuilt] = useState(reduced);
+  const prompt = "Turn this design into a clean interface";
+
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => setBuilt((value) => !value), 3200);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+
+  return (
+    <article className="ai-stage">
+      <p className="mono ai-kicker">AI-assisted development</p>
+      <h3>Working with AI agents and Cursor to ship faster.</h3>
+      <p>The craft stays in the code. The agents help me move from a design to a working interface.</p>
+      <div className={built ? "ai-demo is-built" : "ai-demo"} aria-hidden="true">
+        <p className="mono">{built ? "interface ready" : prompt}</p>
+        <div className="ai-ui">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    </article>
   );
 }

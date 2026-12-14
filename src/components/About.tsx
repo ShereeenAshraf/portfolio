@@ -1,14 +1,50 @@
 import { useInView, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
 import portrait from "../assets/profile-alt.jpg";
 import { facts, interests, strengths } from "../content.ts";
 
+gsap.registerPlugin(ScrollTrigger);
+
+const statement =
+  "I build responsive web and mobile apps, turn designs into clean interfaces, and teach teenagers to create with code.";
+
 export function About() {
+  const reduced = useReducedMotion();
+  const quoteRef = useRef<HTMLQuoteElement>(null);
+
+  useEffect(() => {
+    const quote = quoteRef.current;
+    if (!quote || reduced) return;
+    const words = quote.querySelectorAll("span");
+    const tween = gsap.to(words, {
+      color: "#0E0E0E",
+      stagger: 0.08,
+      ease: "none",
+      scrollTrigger: {
+        trigger: quote,
+        start: "top 75%",
+        end: "bottom 55%",
+        scrub: true,
+      },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [reduced]);
+
   return (
     <section id="about" className="band band-light" aria-labelledby="about-heading">
       <div className="wrap">
         <p className="kicker kicker-dark">About</p>
         <h2 id="about-heading">A developer who likes helping people learn.</h2>
+        <blockquote className="statement" ref={quoteRef}>
+          {statement.split(" ").map((word, index) => (
+            <span key={`${word}-${index}`}>{word} </span>
+          ))}
+        </blockquote>
         <div className="about-grid">
           <figure className="about-photo">
             <img

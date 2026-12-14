@@ -4,7 +4,7 @@ import { certificates, education, leadership } from "../content.ts";
 export function Story() {
   const reduced = useReducedMotion();
   return (
-    <section id="path" className="band band-dark" aria-labelledby="path-heading">
+    <section id="path" className="band" aria-labelledby="path-heading">
       <div className="wrap">
         <p className="kicker">Leadership and study</p>
         <h2 id="path-heading">Teams, a degree, and certificates.</h2>

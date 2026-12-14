@@ -25,8 +25,9 @@ export const profile = {
 } as const;
 
 export const roles = [
-  "Front-End Developer",
+  "React Developer",
   "React Native Developer",
+  "AI-assisted builder",
   "Instructor",
 ] as const;
 

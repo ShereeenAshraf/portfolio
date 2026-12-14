@@ -21,8 +21,8 @@ export function Nav() {
 
   useEffect(() => {
     const onScroll = () => {
-      const marker = window.scrollY + 140;
-      let current: (typeof nav)[number]["id"] = nav[0].id;
+      const marker = window.scrollY + 160;
+      let current = "";
       for (const item of nav) {
         const el = document.getElementById(item.id);
         if (el && el.offsetTop <= marker) current = item.id;

@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { About } from "./components/About.tsx";
 import { BackToTop } from "./components/BackToTop.tsx";
 import { Contact } from "./components/Contact.tsx";
-import { Cursor } from "./components/Cursor.tsx";
 import { Experience } from "./components/Experience.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Hero } from "./components/Hero.tsx";
@@ -25,7 +24,6 @@ export default function App() {
       </a>
       <Intro onDone={onDone} />
       <SmoothScroll />
-      <Cursor />
       <Nav />
       <main id="main">
         <Hero play={ready} />
