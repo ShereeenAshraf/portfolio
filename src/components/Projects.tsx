@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import expertex from "../assets/projects/expertex.jpg";
 import rocket from "../assets/projects/rocket.jpg";
 import restaurant from "../assets/projects/restaurant.jpg";
@@ -13,6 +14,8 @@ import boutique from "../assets/projects/boutique.png";
 import feane from "../assets/projects/feane.png";
 import { filters, projects, type Project } from "../content.ts";
 import { Constellation } from "./Constellation.tsx";
+import { brands, tagIcons } from "../brand-marks.ts";
+import { BrandIcon } from "./icons.tsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -337,9 +340,15 @@ function Badges({ project }: { project: Project }) {
 function Tags({ project }: { project: Project }) {
   return (
     <ul className="tag-list" aria-label={`${project.title} technologies`}>
-      {project.tags.map((tag) => (
-        <li key={tag}>{tag}</li>
-      ))}
+      {project.tags.map((tag) => {
+        const icon = tagIcons[tag];
+        return (
+          <li key={tag}>
+            {icon ? <BrandIcon icon={icon} size={14} /> : null}
+            {tag}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -350,11 +359,21 @@ function ProjectLink({ project }: { project: Project }) {
     <div className="stage-links">
       <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">
         {project.linkLabel}
+        {project.linkLabel === "GitHub" ? (
+          <BrandIcon icon={brands.github} size={14} />
+        ) : (
+          <ArrowUpRight className="ui-icon" size={14} strokeWidth={1.5} aria-hidden="true" />
+        )}
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
       {project.secondHref && project.secondLabel ? (
         <a className="text-link" href={project.secondHref} target="_blank" rel="noopener noreferrer">
           {project.secondLabel}
+          {project.secondLabel === "GitHub" ? (
+            <BrandIcon icon={brands.github} size={14} />
+          ) : (
+            <ArrowUpRight className="ui-icon" size={14} strokeWidth={1.5} aria-hidden="true" />
+          )}
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       ) : null}

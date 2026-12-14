@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { nav } from "../content.ts";
 
 export function Nav() {
@@ -89,7 +90,7 @@ export function Nav() {
           </ul>
         </nav>
         <a className="btn btn-outline nav-connect" href="#contact">
-          Let's connect <span aria-hidden="true">↗</span>
+          Let's connect <ArrowUpRight className="ui-icon" size={14} strokeWidth={1.5} aria-hidden="true" />
         </a>
         <button
           ref={buttonRef}
@@ -122,7 +123,7 @@ export function Nav() {
             ))}
           </ul>
           <a className="btn btn-outline" href="#contact" onClick={() => setOpen(false)}>
-            Let's connect <span aria-hidden="true">↗</span>
+            Let's connect <ArrowUpRight className="ui-icon" size={14} strokeWidth={1.5} aria-hidden="true" />
           </a>
         </nav>
       </div>

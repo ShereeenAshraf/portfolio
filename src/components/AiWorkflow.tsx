@@ -3,6 +3,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Constellation } from "./Constellation.tsx";
+import { brands } from "../brand-marks.ts";
+import { BrandIcon } from "./icons.tsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -51,9 +53,15 @@ export function AiWorkflow() {
               <span className={show(0.42) ? "generate is-on" : "generate"}>Generate</span>
             </div>
             <ul className="ai-chips" aria-label="Tools in this demo">
-              <li>Figma</li>
-              <li>Cursor</li>
-              <li>React</li>
+              <li>
+                <BrandIcon icon={brands.figma} size={16} /> Figma
+              </li>
+              <li>
+                <BrandIcon icon={brands.cursor} size={16} /> Cursor
+              </li>
+              <li>
+                <BrandIcon icon={brands.react} size={16} /> React
+              </li>
             </ul>
           </div>
           <div className={show(0.38) ? "ai-stream is-on" : "ai-stream"} aria-hidden="true">

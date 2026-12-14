@@ -45,10 +45,6 @@ export const nav = [
   { href: "#contact", id: "contact", label: "Contact" },
 ] as const;
 
-export const facts = [
-  { value: 20, suffix: "", label: "Public repositories" },
-] as const;
-
 export const marquee = [
   "React",
   "React Native",
@@ -295,25 +291,6 @@ export const languages = [
   { name: "English", level: "Intermediate" },
 ] as const;
 
-export const strengths = [
-  {
-    title: "React & React Native",
-    text: "Front-end engineering for responsive web and mobile apps, including Expo.",
-  },
-  {
-    title: "Designs, implemented",
-    text: "Turning designs into clean, pixel-accurate, performant interfaces.",
-  },
-  {
-    title: "Figma & AI agents",
-    text: "Working from Figma, including simple interface design, and shipping faster with Cursor and AI agents.",
-  },
-  {
-    title: "Leadership & teaching",
-    text: "Leading creative teams, and teaching programming, AI, and game development.",
-  },
-] as const;
-
 export const leadership = [
   {
     role: "Team Leader",
@@ -358,5 +335,3 @@ export const certificates = [
     issuer: "Università di Napoli Federico II",
   },
 ] as const;
-
-export const interests = ["Code", "Design", "Learning", "Productivity", "Teaching"] as const;
