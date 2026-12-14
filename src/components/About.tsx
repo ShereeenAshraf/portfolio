@@ -1,6 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Constellation } from "./Constellation.tsx";
-
+import portrait from "../assets/profile-alt.jpg";
 const stats = [
   { top: "20+", bottom: "Public repos" },
   { top: "Web &", bottom: "Mobile" },
@@ -22,7 +21,6 @@ export function About() {
 
   return (
     <section id="about" className="about-stage" aria-labelledby="about-heading">
-      <Constellation variant="right" />
       <div className="about-glow" aria-hidden="true" />
       <div className="about-layout">
         <motion.div className="about-copy" {...rise}>
@@ -59,6 +57,14 @@ export function About() {
           style={{ transformPerspective: 900 }}
           whileHover={reduced ? undefined : { y: -10, rotateX: 4, rotateY: -7 }}
         >
+          <figure className="about-portrait">
+            <img
+              src={portrait}
+              alt="Shereen Ashraf smiling in a professional portrait."
+              width={899}
+              height={1123}
+            />
+          </figure>
           <h3>Education</h3>
           <p>
             BSc Computer Science & AI,
