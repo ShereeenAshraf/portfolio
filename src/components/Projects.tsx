@@ -169,6 +169,7 @@ export function Projects() {
                   <Badges project={project} />
                   <h3>{project.title}</h3>
                   <p>{project.line}</p>
+                  {project.summary !== project.line ? <p>{project.summary}</p> : null}
                   <Tags project={project} />
                   <ProjectLink project={project} />
                 </div>

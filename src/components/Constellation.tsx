@@ -48,9 +48,9 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
         ? Math.round(Math.min(168, Math.max(120, width / 9)))
         : Math.round(Math.min(96, Math.max(70, width / 16)));
       nodes = Array.from({ length: count }, () => {
-        const right = hero && Math.random() < 0.72;
+        const x = hero ? width * (0.5 + Math.random() * 0.5) : Math.random() * width;
         return {
-          x: right ? width * (0.36 + Math.random() * 0.64) : Math.random() * width,
+          x,
           y: Math.random() * height,
           vx: (Math.random() - 0.5) * 0.22,
           vy: (Math.random() - 0.5) * 0.22,
@@ -82,6 +82,7 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
           node.vx *= 0.992;
           node.vy *= 0.992;
           if (node.x < 0 || node.x > width) node.vx *= -1;
+          if (hero && node.x < width * 0.48) node.vx = Math.abs(node.vx) + 0.05;
           if (node.y < 0 || node.y > height) node.vy *= -1;
           node.x = Math.max(0, Math.min(width, node.x));
           node.y = Math.max(0, Math.min(height, node.y));
@@ -106,7 +107,10 @@ export function Constellation({ variant = "hero" }: { variant?: "hero" | "stage"
           if (!b) continue;
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d > reach) continue;
-          const alpha = 0.35 - (d / reach) * 0.2;
+          const edge = Math.min(a.x, b.x) / width;
+          if (hero && edge < 0.46) continue;
+          const fade = hero ? Math.min(1, (edge - 0.46) / 0.18) : 1;
+          const alpha = (0.35 - (d / reach) * 0.2) * fade;
           ctx.strokeStyle = `rgba(244, 220, 226, ${alpha})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
