@@ -219,7 +219,6 @@ export function Projects() {
                     <span className="tag2">React Native</span>
                     <span className="tag2">TypeScript</span>
                     <span className="tag2">AI</span>
-                    <span className="tag2">Team project</span>
                   </div>
                 </div>
                 <ChatStage />
@@ -246,7 +245,6 @@ export function Projects() {
                   <div className="tags">
                     <span className="tag2">React Native</span>
                     <span className="tag2">TypeScript</span>
-                    <span className="tag2">Team project</span>
                   </div>
                 </div>
               </article>
@@ -284,9 +282,9 @@ function WorkedOn() {
     <div className="what">
       <small>What I worked on</small>
       <ul>
+        <li>Built the app from scratch</li>
         <li>Front-end development in React Native &amp; TypeScript</li>
         <li>Building app screens and UI components</li>
-        <li>Working as part of a team</li>
       </ul>
     </div>
   );
