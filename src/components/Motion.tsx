@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from "react";
+import { Fragment, useEffect, type CSSProperties } from "react";
 
 export function AtmosphereMotion() {
   useEffect(() => {
@@ -38,10 +38,12 @@ export function Wipe({ text, as = "h2" }: { text: string; as?: "h2" | "h3" }) {
   return (
     <Tag className="wipe">
       {words.map((word, index) => (
-        <span className="word" key={`${word}-${index}`}>
-          <span style={{ "--d": index * 90 } as CSSProperties}>{word}</span>
+        <Fragment key={`${word}-${index}`}>
+          <span className="word">
+            <span style={{ "--d": index * 90 } as CSSProperties}>{word}</span>
+          </span>
           {index < words.length - 1 ? " " : null}
-        </span>
+        </Fragment>
       ))}
     </Tag>
   );
