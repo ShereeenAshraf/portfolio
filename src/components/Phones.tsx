@@ -11,15 +11,15 @@ export function ChatStage() {
           <div className="hist">
             <h5>Chats</h5>
             <div className="hi">
-              <b>Blood test results</b>
+              <b>Lab result photo</b>
               <span>Today · 6:12 PM</span>
             </div>
             <div className="hi">
-              <b>Lab report</b>
+              <b>Chest X-ray</b>
               <span>Yesterday</span>
             </div>
             <div className="hi">
-              <b>Vitamin levels</b>
+              <b>Blood test</b>
               <span>Monday</span>
             </div>
           </div>
@@ -40,21 +40,13 @@ export function ChatStage() {
             </div>
           </div>
           <div className="msgs med">
-            <div className="m me">Here are my lab results.</div>
-            <div className="m ai">
-              Here’s a short report from your results.
-              <span className="report">
-                <span>
-                  <b>Hemoglobin</b> — normal
-                </span>
-                <span>
-                  <b>Vitamin D</b> — low
-                </span>
-                <span>
-                  <b>Iron</b> — normal
-                </span>
-              </span>
+            <div className="m me attach">
+              <span className="sheet" aria-hidden="true" />
+              Lab result photo
             </div>
+            <div className="m ai">This looks like a routine blood panel, and the values sit in a usual range.</div>
+            <div className="m me">Can you explain this in more detail?</div>
+            <div className="m ai">Hemoglobin looks normal. A doctor should still review the photo with you.</div>
           </div>
           <div className="cbar">
             Message…

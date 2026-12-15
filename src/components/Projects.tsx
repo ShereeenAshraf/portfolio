@@ -193,8 +193,8 @@ export function Projects() {
                 <div>
                   <h4>Mobile apps — company projects</h4>
                   <p>
-                    Built with a team. Product names, real screens and internal details stay private, so these are shown
-                    as generic illustrations.
+                    Product names, real screens and internal details stay private, so these are shown as generic
+                    illustrations.
                   </p>
                 </div>
               </div>
@@ -210,7 +210,10 @@ export function Projects() {
                     <span className="k">Mobile app · Medical AI</span>
                   </div>
                   <h3>AI Medical Assistant</h3>
-                  <p className="desc">A mobile medical assistant that reviews lab results and gives you a report.</p>
+                  <p className="desc">
+                    A mobile medical assistant: upload a photo of a lab result or an X-ray, and it examines it and
+                    explains what it shows, like a doctor. You can keep chatting and ask for more details.
+                  </p>
                   <div className="cnote">
                     Details can’t be shared — this app belongs to a company. The screens shown are generic
                     illustrations, not the real product.
