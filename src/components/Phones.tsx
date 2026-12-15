@@ -11,15 +11,15 @@ export function ChatStage() {
           <div className="hist">
             <h5>Chats</h5>
             <div className="hi">
-              <b>Lab result photo</b>
+              <b>Blood test results</b>
               <span>Today · 6:12 PM</span>
             </div>
             <div className="hi">
-              <b>Chest X-ray</b>
+              <b>Lab report</b>
               <span>Yesterday</span>
             </div>
             <div className="hi">
-              <b>Blood test</b>
+              <b>Vitamin levels</b>
               <span>Monday</span>
             </div>
           </div>
@@ -40,19 +40,21 @@ export function ChatStage() {
             </div>
           </div>
           <div className="msgs med">
-            <div className="m me attach">
-              <span className="thumbs" aria-hidden="true">
-                <span className="sheet" />
-                <span className="xray" />
-              </span>
-              Lab result and chest X-ray
-            </div>
+            <div className="m me">Here are my lab results.</div>
             <div className="m ai">
-              The lab result sits in a usual range, and the chest X-ray looks clear. This is not a substitute for a
-              doctor.
+              Here’s a short report from your results.
+              <span className="report">
+                <span>
+                  <b>Hemoglobin</b> — normal
+                </span>
+                <span>
+                  <b>Vitamin D</b> — low
+                </span>
+                <span>
+                  <b>Iron</b> — normal
+                </span>
+              </span>
             </div>
-            <div className="m me">Can you explain this in more detail?</div>
-            <div className="m ai">The blood values look typical, and the scan shows no obvious spot. A doctor should still review it with you.</div>
           </div>
           <div className="cbar">
             Message…

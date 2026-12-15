@@ -207,13 +207,10 @@ export function Projects() {
                   </div>
                   <div className="lab">
                     <span className="num">02</span>
-                    <span className="k">Mobile app · Medical</span>
+                    <span className="k">Mobile app · Medical AI</span>
                   </div>
                   <h3>AI Medical Assistant</h3>
-                  <p className="desc">
-                    A mobile medical assistant: upload a photo of a lab result or an X-ray, and it examines it and
-                    explains what it shows, like a doctor. You can keep chatting and ask for more details.
-                  </p>
+                  <p className="desc">A mobile medical assistant that reviews lab results and gives you a report.</p>
                   <div className="cnote">
                     Details can’t be shared — this app belongs to a company. The screens shown are generic
                     illustrations, not the real product.
