@@ -11,28 +11,16 @@ export function ChatStage() {
           <div className="hist">
             <h5>Chats</h5>
             <div className="hi">
-              <b>Weekend plan</b>
+              <b>Lab result photo</b>
               <span>Today · 6:12 PM</span>
             </div>
             <div className="hi">
-              <b>Study questions</b>
+              <b>Chest X-ray</b>
               <span>Yesterday</span>
             </div>
             <div className="hi">
-              <b>Recipe ideas</b>
+              <b>Blood test</b>
               <span>Monday</span>
-            </div>
-            <div className="hi">
-              <b>Trip to the coast</b>
-              <span>Last week</span>
-            </div>
-            <div className="hi">
-              <b>Book notes</b>
-              <span>Last week</span>
-            </div>
-            <div className="hi">
-              <b>Daily check-in</b>
-              <span>2 weeks ago</span>
             </div>
           </div>
         </div>
@@ -47,22 +35,24 @@ export function ChatStage() {
           <div className="chat-h">
             <div className="av">AI</div>
             <div>
-              <b>AI Assistant</b>
+              <b>Medical Assistant</b>
               <span>● Online</span>
             </div>
           </div>
-          <div className="msgs">
-            <div className="m ai">Hello! How can I help you today?</div>
-            <div className="m me">Plan a calm evening.</div>
-            <div className="m ai">Here’s a gentle plan: a short walk, some tea, and an early night.</div>
-            <div className="chips2">
-              <span>Walk at sunset</span>
-              <span>Tea</span>
-              <span>Sleep early</span>
+          <div className="msgs med">
+            <div className="m me attach">
+              <span className="thumbs" aria-hidden="true">
+                <span className="sheet" />
+                <span className="xray" />
+              </span>
+              Lab result and chest X-ray
             </div>
-            <div className="m me" style={{ marginTop: 12 }}>
-              Thank you!
+            <div className="m ai">
+              The lab result sits in a usual range, and the chest X-ray looks clear. This is not a substitute for a
+              doctor.
             </div>
+            <div className="m me">Can you explain this in more detail?</div>
+            <div className="m ai">The blood values look typical, and the scan shows no obvious spot. A doctor should still review it with you.</div>
           </div>
           <div className="cbar">
             Message…
