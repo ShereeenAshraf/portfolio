@@ -1,6 +1,3 @@
-import portrait from "../assets/photo-alt.jpg";
-import { Wipe } from "./Motion.tsx";
-
 const steps: readonly { when: string; title: string; text: string; now?: boolean }[] = [
   {
     when: "2024 — Present",
@@ -59,22 +56,6 @@ export function Journey() {
             </div>
           </div>
         </div>
-        <article className="card teach reveal">
-          <img src={portrait} alt="Shereen Ashraf" />
-          <div>
-            <div className="kick">05 — Teaching</div>
-            <Wipe as="h3" text="I love teaching." />
-            <p>
-              At TechSeeds I teach programming, AI and game development to teenagers. Explaining an idea clearly is the
-              best way to understand it deeply — so teaching and learning go hand in hand for me.
-            </p>
-            <div className="tags">
-              <span className="tag2">Programming</span>
-              <span className="tag2">AI</span>
-              <span className="tag2">Game development</span>
-            </div>
-          </div>
-        </article>
       </div>
     </section>
   );
