@@ -128,7 +128,8 @@ h3{font-family:'Playfair Display',serif;font-weight:400;font-size:44px;line-heig
 .teach h3{font-size:40px}
 .contact{text-align:center;padding:130px 0 60px}
 .contact h2{font-size:72px;margin:20px 0 18px}
-.cbtn{display:inline-flex;align-items:center;gap:10px;margin:0 8px;border-radius:999px;border:1px solid rgba(233,183,195,.4);padding:15px 28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;background:var(--glass)}
+.cbtn{display:inline-flex;align-items:center;gap:10px;margin:0 8px;border-radius:999px;border:1px solid rgba(233,183,195,.4);padding:15px 28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;background:var(--glass);white-space:nowrap}
+.cbtn svg{width:16px;height:16px;flex:0 0 auto}
 .cbtn.p{background:linear-gradient(180deg,#f7e4e8,#e9b7c3);color:#2a1a20;border-color:transparent}
 footer{border-top:1px solid var(--line);margin-top:90px;padding:46px 0 52px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center}
