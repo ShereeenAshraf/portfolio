@@ -1,3 +1,5 @@
+import { Wipe } from "./Motion.tsx";
+
 const groups: readonly {
   title: string;
   tags: readonly string[];
@@ -50,7 +52,7 @@ export function Skills() {
         <div className="head skills-head">
           <div>
             <div className="kick">03 — Skills &amp; expertise</div>
-            <h2>What I work with</h2>
+            <Wipe text="What I work with" />
             <p className="sub">
               Front-end and mobile development, backed by AI tools that help me learn and build faster.
             </p>

@@ -54,7 +54,7 @@ export function Nav() {
           ))}
         </div>
         <a className="pill" href="#contact">
-          Let’s connect ↗
+          Let’s connect <span className="nudge">↗</span>
         </a>
         <button
           className="menu-btn"

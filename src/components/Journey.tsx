@@ -1,4 +1,5 @@
 import portrait from "../assets/photo-alt.jpg";
+import { Wipe } from "./Motion.tsx";
 
 const steps: readonly { when: string; title: string; text: string; now?: boolean }[] = [
   {
@@ -36,7 +37,7 @@ export function Journey() {
         <div className="learn">
           <div>
             <div className="kick">04 — Always learning</div>
-            <div className="quote">
+            <div className="quote reveal-block">
               I learn fast, and I love <em>sharing</em> what I learn.
             </div>
             <p className="sub learn-sub">
@@ -62,7 +63,7 @@ export function Journey() {
           <img src={portrait} alt="Shereen Ashraf" />
           <div>
             <div className="kick">05 — Teaching</div>
-            <h3>I love teaching.</h3>
+            <Wipe as="h3" text="I love teaching." />
             <p>
               At TechSeeds I teach programming, AI and game development to teenagers. Explaining an idea clearly is the
               best way to understand it deeply — so teaching and learning go hand in hand for me.

@@ -1,4 +1,5 @@
 import { Contact } from "./components/Contact.tsx";
+import { AtmosphereMotion } from "./components/Motion.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Hero } from "./components/Hero.tsx";
 import { Journey } from "./components/Journey.tsx";
@@ -17,6 +18,7 @@ export default function App() {
       </a>
       <div className="bgfx" aria-hidden="true" />
       <div className="grid" aria-hidden="true" />
+      <AtmosphereMotion />
       <Nav />
       <main>
         <Hero />

@@ -38,8 +38,12 @@ export function Hero() {
         <div>
           <div className="kick code">&lt;/&gt; hello, I’m</div>
           <h1>
-            <span>Shereen</span>
-            <span>Ashraf</span>
+            <span className="line">
+              <span>Shereen</span>
+            </span>
+            <span className="line">
+              <span>Ashraf</span>
+            </span>
           </h1>
           <div className="tag">I build, I teach, and I never stop learning.</div>
           <p className="lead">
@@ -75,7 +79,7 @@ export function Hero() {
           </div>
           <div className="cta">
             <a className="btn p" href="#work">
-              View projects ↓
+              View projects <span className="nudge">↓</span>
             </a>
             <a className="btn g" href={`${import.meta.env.BASE_URL}cv.pdf`} download>
               Download CV

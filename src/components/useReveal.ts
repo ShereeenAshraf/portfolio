@@ -3,7 +3,7 @@ import { useEffect } from "react";
 export function useRevealAll(watch: unknown = 0) {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal, .tl"));
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".reveal, .tl, .kick, .wipe, .reveal-block"));
     if (reduce) {
       nodes.forEach((node) => node.classList.add("in"));
       return;

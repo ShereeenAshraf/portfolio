@@ -9,6 +9,7 @@ import restaurant from "../assets/projects/restaurant.jpg";
 import prayer from "../assets/projects/prayer.jpg";
 import api from "../assets/projects/api.jpg";
 import cafe from "../assets/projects/cafe.jpg";
+import { Wipe } from "./Motion.tsx";
 import { ChatStage, StoreStage } from "./Phones.tsx";
 import { useRevealAll } from "./useReveal.ts";
 
@@ -126,7 +127,7 @@ export function Projects() {
         <div className="head">
           <div>
             <div className="kick">02 — Selected work</div>
-            <h2>Projects</h2>
+            <Wipe text="Projects" />
             <p className="sub">
               Web platforms, mobile apps and personal projects I’ve built — each with its screens, what it is, and the
               tools behind it.
@@ -177,7 +178,7 @@ export function Projects() {
                   <span className="tag2">Private code</span>
                 </div>
                 <a className="ln" href={profile.expertex} target="_blank" rel="noreferrer">
-                  Live demo ↗
+                  Live demo <span className="nudge">↗</span>
                 </a>
               </div>
             </article>
