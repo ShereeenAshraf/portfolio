@@ -123,10 +123,7 @@ h3{font-family:'Playfair Display',serif;font-weight:400;font-size:44px;line-heig
 .ti small{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--blush)}
 .ti b{display:block;font-family:'Playfair Display',serif;font-weight:400;font-size:24px}
 .ti span{color:var(--mute);font-size:14.5px}
-.teach{display:grid;grid-template-columns:260px 1fr;gap:54px;padding:44px;margin-top:70px;align-items:center}
-.teach img{width:260px;height:325px;object-fit:cover;object-position:50% 12%;border-radius:20px;border:1px solid rgba(233,183,195,.3);display:block}
-.teach h3{font-size:40px}
-.contact{text-align:center;padding:130px 0 60px}
+.contact{text-align:center;padding:110px 0 60px}
 .contact h2{font-size:72px;margin:20px 0 18px}
 .cbtn{display:inline-flex;align-items:center;gap:10px;margin:0 8px;border-radius:999px;border:1px solid rgba(233,183,195,.4);padding:15px 28px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;background:var(--glass);white-space:nowrap}
 .cbtn svg{width:16px;height:16px;flex:0 0 auto}
@@ -253,8 +250,6 @@ body.clean .legend{display:none}
 .quote{margin-top:22px}
 .learn-sub{margin-top:22px;font-size:16px}
 .courses{margin-top:8px;color:var(--mute);font-size:14px}
-.teach h3{margin-top:16px}
-.teach p{color:var(--mute);max-width:560px}
 .contact .kick{justify-content:center}
 .contact .sub{margin:0 auto 34px}
 .menu-btn{display:none}
@@ -365,8 +360,6 @@ html.js .tl.in .ti:nth-child(5){transition-delay:.6s}
   .exp .tx,.mob2 .tx{padding:32px 36px 40px}
   .learn{grid-template-columns:1fr;gap:40px}
   .quote{font-size:42px}
-  .teach{grid-template-columns:200px 1fr;gap:28px;padding:28px}
-  .teach img{width:200px;height:250px}
   .contact h2{font-size:56px}
   .grid3{grid-template-columns:1fr 1fr}
   .last2{width:100%;grid-template-columns:1fr 1fr}
@@ -416,8 +409,6 @@ html.js .tl.in .ti:nth-child(5){transition-delay:.6s}
   .sk,.sk:nth-child(n){grid-column:auto}
   .sec{padding:72px 0 24px}
   .quote{font-size:36px}
-  .teach{grid-template-columns:1fr;padding:22px;margin-top:40px}
-  .teach img{width:100%;height:320px}
   .contact{padding:72px 0 36px}
   .contact h2{font-size:40px}
   .cbtn{margin:6px}
