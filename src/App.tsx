@@ -1,74 +1,33 @@
-import { useCallback, useEffect, useState } from "react";
-import { About } from "./components/About.tsx";
-import { AiWorkflow } from "./components/AiWorkflow.tsx";
-import { Atmosphere } from "./components/Atmosphere.tsx";
-import { BackToTop } from "./components/BackToTop.tsx";
 import { Contact } from "./components/Contact.tsx";
-import { Cursor } from "./components/Cursor.tsx";
-import { Experience } from "./components/Experience.tsx";
-import { Flow } from "./components/Flow.tsx";
+import { AtmosphereMotion } from "./components/Motion.tsx";
 import { Footer } from "./components/Footer.tsx";
 import { Hero } from "./components/Hero.tsx";
-import { Intro } from "./components/Intro.tsx";
+import { Journey } from "./components/Journey.tsx";
 import { Nav } from "./components/Nav.tsx";
 import { Projects } from "./components/Projects.tsx";
 import { Skills } from "./components/Skills.tsx";
-import { SmoothScroll } from "./components/SmoothScroll.tsx";
+import { useRevealAll } from "./components/useReveal.ts";
 
 export default function App() {
-  const [ready, setReady] = useState(false);
-  const onDone = useCallback((done: boolean) => setReady(done), []);
-
-  useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("palette");
-    const themes: Record<string, string> = {
-      "1": "navy",
-      "2": "noir",
-      "3": "emerald",
-      "4": "mauve",
-    };
-    const theme = id ? themes[id] : undefined;
-    if (theme) document.documentElement.dataset.theme = theme;
-    return () => {
-      delete document.documentElement.dataset.theme;
-    };
-  }, []);
+  useRevealAll("page");
 
   return (
-    <>
-      <a className="skip" href="#main">
-        Skip to content
+    <div id="top">
+      <a className="skip" href="#work">
+        Skip to projects
       </a>
-      <Intro onDone={onDone} />
-      <SmoothScroll />
-      <Atmosphere />
-      <Cursor />
+      <div className="bgfx" aria-hidden="true" />
+      <div className="grid" aria-hidden="true" />
+      <AtmosphereMotion />
       <Nav />
-      <main id="main">
-        <Flow hero>
-          <Hero play={ready} />
-        </Flow>
-        <Flow>
-          <About />
-        </Flow>
-        <Flow>
-          <Projects />
-        </Flow>
-        <Flow>
-          <Experience />
-        </Flow>
-        <Flow>
-          <Skills />
-        </Flow>
-        <Flow>
-          <AiWorkflow />
-        </Flow>
-        <Flow>
-          <Contact />
-        </Flow>
+      <main>
+        <Hero />
+        <Projects />
+        <Skills />
+        <Journey />
+        <Contact />
       </main>
       <Footer />
-      <BackToTop />
-    </>
+    </div>
   );
 }
