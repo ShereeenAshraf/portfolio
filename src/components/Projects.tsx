@@ -1,398 +1,327 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { useCallback, useEffect, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useState } from "react";
+import { profile } from "../content.ts";
 import expertex from "../assets/projects/expertex.jpg";
+import glowing from "../assets/projects/glowing.png";
+import boutique from "../assets/projects/boutique.png";
+import feane from "../assets/projects/feane.png";
 import rocket from "../assets/projects/rocket.jpg";
 import restaurant from "../assets/projects/restaurant.jpg";
 import prayer from "../assets/projects/prayer.jpg";
 import api from "../assets/projects/api.jpg";
 import cafe from "../assets/projects/cafe.jpg";
-import glowing from "../assets/projects/glowing.png";
-import boutique from "../assets/projects/boutique.png";
-import feane from "../assets/projects/feane.png";
-import { filters, projects, type Project } from "../content.ts";
-import { brands, tagIcons } from "../brand-marks.ts";
-import { BrandIcon } from "./icons.tsx";
+import { ChatStage, StoreStage } from "./Phones.tsx";
+import { useRevealAll } from "./useReveal.ts";
 
-const images: Record<string, string> = {
-  expertex,
-  rocket,
-  restaurant,
-  prayer,
-  api,
-  cafe,
-  glowing,
-  boutique,
-  feane,
+type Filter = "All" | "Web" | "Mobile" | "Backend";
+
+const filters: readonly Filter[] = ["All", "Web", "Mobile", "Backend"];
+
+type SmallProject = {
+  num: string;
+  k: string;
+  title: string;
+  text: string;
+  tags: readonly string[];
+  image: string;
+  href: string;
+  category: Exclude<Filter, "All">;
 };
 
-const alts: Record<string, string> = {
-  expertex: "The public Expertex website, an AI platform for product photography and video ads.",
-  rocket: "Rocket Breaker game art: a rocket and glowing rocks on a galaxy background.",
-  restaurant: "The restaurant website hero, built with React and Bootstrap.",
-  prayer: "The prayer times app showing salah times for Cairo.",
-  api: "The Django REST browsable API listing products.",
-  cafe: "The cake and coffee landing page hero.",
-  glowing: "The Glowing skincare storefront, with a hero banner and product photography.",
-  boutique: "A fashion catalog with product cards, prices, and add-to-cart buttons.",
-  feane: "The Feane restaurant homepage, with a featured dish and an order button.",
-};
-
-function tiltDevice(event: PointerEvent<HTMLDivElement>) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const layer = event.currentTarget.querySelector(".tilt-layer") as HTMLElement | null;
-  if (!layer) return;
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width - 0.5;
-  const y = (event.clientY - rect.top) / rect.height - 0.5;
-  layer.style.transform = `rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 14).toFixed(2)}deg)`;
-}
+const smallProjects: readonly SmallProject[] = [
+  {
+    num: "04",
+    k: "Web · Front-end",
+    title: "Glowing Skincare",
+    text: "A responsive skincare storefront with a hero banner, collections and product grids.",
+    tags: ["HTML", "CSS", "JavaScript"],
+    image: glowing,
+    href: "https://shereeenashraf.github.io/Glowing_website/",
+    category: "Web",
+  },
+  {
+    num: "05",
+    k: "Full-stack · Django",
+    title: "Boutique E-Commerce",
+    text: "A Django online store for women’s fashion, with a catalog, cart and checkout.",
+    tags: ["Django", "Python", "Bootstrap"],
+    image: boutique,
+    href: "https://github.com/ShereeenAshraf/Ecommerce-websit",
+    category: "Web",
+  },
+  {
+    num: "06",
+    k: "Web app · Django",
+    title: "Feane Restaurant",
+    text: "A Django restaurant website with a menu filtered by category and a table booking form.",
+    tags: ["Django", "Python", "Bootstrap"],
+    image: feane,
+    href: "https://github.com/ShereeenAshraf/Fast_food_websit_django",
+    category: "Web",
+  },
+  {
+    num: "07",
+    k: "Game · Mobile",
+    title: "Rocket Breaker",
+    text: "An Expo game: swipe a rocket, fire a neon beam, and break falling rocks.",
+    tags: ["React Native", "Expo", "TypeScript"],
+    image: rocket,
+    href: "https://github.com/ShereeenAshraf/RocketBreaker",
+    category: "Mobile",
+  },
+  {
+    num: "08",
+    k: "Web app",
+    title: "Restaurant Experience",
+    text: "A React and Bootstrap page of dishes, with photos, prep times and prices.",
+    tags: ["React", "Bootstrap"],
+    image: restaurant,
+    href: "https://github.com/ShereeenAshraf/Restrant_React",
+    category: "Web",
+  },
+  {
+    num: "09",
+    k: "Web app",
+    title: "Prayer Times",
+    text: "A React page of prayer times for Egyptian cities, loaded from the Aladhan API.",
+    tags: ["React", "API"],
+    image: prayer,
+    href: "https://github.com/ShereeenAshraf/React_Prayer_Api",
+    category: "Web",
+  },
+  {
+    num: "10",
+    k: "Backend API",
+    title: "E-commerce API",
+    text: "A Django REST API for products, reviews, orders and user accounts.",
+    tags: ["Python", "Django", "DRF"],
+    image: api,
+    href: "https://github.com/ShereeenAshraf/Django_Ecommerce_API_Project",
+    category: "Backend",
+  },
+  {
+    num: "11",
+    k: "Landing page",
+    title: "Cake & Coffee",
+    text: "An animated landing page whose hero images move with the pointer.",
+    tags: ["HTML", "CSS", "GSAP"],
+    image: cafe,
+    href: "https://github.com/ShereeenAshraf/cake-coffie_landing-page",
+    category: "Web",
+  },
+];
 
 export function Projects() {
-  const reduced = useReducedMotion();
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
-  const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState(1);
-  const [paused, setPaused] = useState(false);
-  const visible = projects.filter((project) => filter === "All" || project.category === filter);
-  const count = visible.length;
-  const safe = count === 0 ? 0 : index % count;
-  const project = visible[safe];
+  const [filter, setFilter] = useState<Filter>("All");
+  useRevealAll(filter);
 
-  const go = useCallback((step: number) => {
-    if (count < 2) return;
-    setDir(step > 0 ? 1 : -1);
-    setIndex((current) => (current + step + count) % count);
-  }, [count]);
-
-  useEffect(() => {
-    if (reduced || paused || count < 2) return;
-    const timer = window.setInterval(() => go(1), 6000);
-    return () => window.clearInterval(timer);
-  }, [reduced, paused, count, go]);
-
-  const onKey = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === "ArrowRight") go(1);
-    if (event.key === "ArrowLeft") go(-1);
-  };
-
-  const current = String(safe + 1).padStart(2, "0");
-  const total = String(count).padStart(2, "0");
+  const showExpertex = filter === "All" || filter === "Web";
+  const showCompany = filter === "All" || filter === "Mobile";
+  const visible = smallProjects.filter((project) => filter === "All" || project.category === filter);
+  const lead = filter === "All" ? visible.slice(0, 6) : visible;
+  const tail = filter === "All" ? visible.slice(6) : [];
 
   return (
-    <section
-      id="work"
-      className="showcase"
-      aria-labelledby="work-heading"
-      tabIndex={0}
-      onKeyDown={onKey}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-    >
-      <div className="wrap showcase-head">
-        <p className="kicker">Work</p>
-        <h2 id="work-heading">Selected work</h2>
-        <div className="filters" role="tablist" aria-label="Filter projects">
-          {filters.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={filter === item}
-              className={filter === item ? "is-on" : ""}
-              onClick={() => {
-                setFilter(item);
-                setIndex(0);
-              }}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {project ? (
-        <div className="wrap slider">
-          <div className="slider-stage">
-            <AnimatePresence mode="wait" custom={dir}>
-              <motion.article
-                key={project.id}
-                className="stage-grid slider-slide"
-                custom={dir}
-                initial={reduced ? false : { opacity: 0, x: dir * 28 }}
-                animate={{ opacity: 1, x: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } }}
-                exit={reduced ? undefined : { opacity: 0, x: dir * -20, transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
-                onPointerDown={(event) => {
-                  event.currentTarget.dataset.x = String(event.clientX);
-                }}
-                onPointerUp={(event) => {
-                  const start = Number(event.currentTarget.dataset.x || event.clientX);
-                  const delta = event.clientX - start;
-                  if (delta < -70) go(1);
-                  if (delta > 70) go(-1);
-                }}
-              >
-                <motion.div
-                  className={project.frame === "phone" ? "stage-visual slide-card is-phone" : "stage-visual slide-card"}
-                  initial={reduced ? false : { x: dir * 48, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  onPointerMove={tiltDevice}
-                  onPointerLeave={(event) => {
-                    const layer = event.currentTarget.querySelector(".tilt-layer") as HTMLElement | null;
-                    if (layer) layer.style.transform = "";
-                  }}
-                >
-                  <div className="stage-rig">
-                    <div className="tilt-layer">
-                      <Device project={project} priority={safe === 0} />
-                    </div>
-                  </div>
-                </motion.div>
-                <div className="stage-copy">
-                  <AnimatePresence mode="wait">
-                    <motion.span
-                      key={current}
-                      className="stage-num"
-                      initial={reduced ? false : { y: 36, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -28, opacity: 0 }}
-                      transition={{ duration: 0.4 }}
-                    >
-                      {current}
-                    </motion.span>
-                  </AnimatePresence>
-                  <motion.h3
-                    initial={reduced ? false : { y: 16, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ delay: 0.08 }}
-                  >
-                    {project.title}
-                  </motion.h3>
-                  <p className="stage-label">{project.label}</p>
-                  <p>{project.line}</p>
-                  <div className="stage-meta">
-                    <Tags project={project} />
-                    <Badges project={project} />
-                  </div>
-                  <ProjectLink project={project} />
-                </div>
-              </motion.article>
-            </AnimatePresence>
-          </div>
-
-          <div className="slider-controls">
-            <button type="button" className="slider-arrow" onClick={() => go(-1)} aria-label="Previous project">
-              <ArrowLeft size={18} strokeWidth={1.5} />
-            </button>
-            <div className="slider-progress" aria-hidden="true">
-              <span style={{ width: `${((safe + 1) / count) * 100}%` }} />
-            </div>
-            <p className="showcase-progress">
-              <span>{current}</span>
-              <span className="progress-slash">/</span>
-              <span>{total}</span>
+    <section className="pj" id="work">
+      <div className="wrap">
+        <div className="head">
+          <div>
+            <div className="kick">02 — Selected work</div>
+            <h2>Projects</h2>
+            <p className="sub">
+              Web platforms, mobile apps and personal projects I’ve built — each with its screens, what it is, and the
+              tools behind it.
             </p>
-            <button type="button" className="slider-arrow" onClick={() => go(1)} aria-label="Next project">
-              <ArrowRight size={18} strokeWidth={1.5} />
-            </button>
           </div>
-          <div className="slider-dots" role="tablist" aria-label="Project slides">
-            {visible.map((item, dot) => (
+          <div className="tabs" role="tablist" aria-label="Project filters">
+            {filters.map((item) => (
               <button
-                key={item.id}
+                key={item}
                 type="button"
                 role="tab"
-                aria-selected={dot === safe}
-                aria-label={item.title}
-                className={dot === safe ? "is-on" : ""}
-                onClick={() => {
-                  setDir(dot > safe ? 1 : -1);
-                  setIndex(dot);
-                }}
-              />
+                aria-selected={filter === item}
+                className={filter === item ? "tab on" : "tab"}
+                onClick={() => setFilter(item)}
+              >
+                {item === "All" ? "All 11" : item}
+              </button>
             ))}
           </div>
         </div>
-      ) : null}
+
+        <div aria-live="polite">
+          {showExpertex ? (
+            <article className="card2 exp reveal">
+              <div className="vis">
+                <div className="shot">
+                  <div className="bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                  <img src={expertex} alt="Expertex AI website" />
+                </div>
+              </div>
+              <div className="tx">
+                <div className="lab">
+                  <span className="num">01</span>
+                  <span className="k">Web platform · Team project</span>
+                </div>
+                <h3>Expertex AI</h3>
+                <p className="desc">
+                  Team front-end work on the Expertex AI web platform for AI product photography and video ads.
+                </p>
+                <div className="tags">
+                  <span className="tag2">React</span>
+                  <span className="tag2">TypeScript</span>
+                  <span className="tag2">Figma</span>
+                  <span className="tag2">Private code</span>
+                </div>
+                <a className="ln" href={profile.expertex} target="_blank" rel="noreferrer">
+                  Live demo ↗
+                </a>
+              </div>
+            </article>
+          ) : null}
+
+          {showCompany ? (
+            <>
+              <div className="conf-head">
+                <div className="lock" aria-hidden="true">
+                  <LockIcon />
+                </div>
+                <div>
+                  <h4>Mobile apps — company projects</h4>
+                  <p>
+                    Built with a team. Product names, real screens and internal details stay private, so these are shown
+                    as generic illustrations.
+                  </p>
+                </div>
+              </div>
+
+              <article className="card2 mob2 reveal">
+                <div className="tx">
+                  <div className="badge">
+                    <LockIcon />
+                    Confidential · Company project
+                  </div>
+                  <div className="lab">
+                    <span className="num">02</span>
+                    <span className="k">Mobile app · AI chat</span>
+                  </div>
+                  <h3>AI Chat Assistant</h3>
+                  <p className="desc">A mobile app where people chat with an AI assistant.</p>
+                  <div className="cnote">
+                    Details can’t be shared — this app belongs to a company. The screens shown are generic
+                    illustrations, not the real product.
+                  </div>
+                  <WorkedOn />
+                  <div className="tags">
+                    <span className="tag2">React Native</span>
+                    <span className="tag2">TypeScript</span>
+                    <span className="tag2">AI</span>
+                    <span className="tag2">Team project</span>
+                  </div>
+                </div>
+                <ChatStage />
+              </article>
+
+              <article className="card2 mob2 rev reveal">
+                <StoreStage />
+                <div className="tx">
+                  <div className="badge">
+                    <LockIcon />
+                    Confidential · Company project
+                  </div>
+                  <div className="lab">
+                    <span className="num">03</span>
+                    <span className="k">Mobile app · E-commerce</span>
+                  </div>
+                  <h3>Fashion Store App</h3>
+                  <p className="desc">A mobile shopping app for a fashion brand.</p>
+                  <div className="cnote">
+                    Details can’t be shared — this app belongs to a company. The screens shown are generic
+                    illustrations, not the real product.
+                  </div>
+                  <WorkedOn />
+                  <div className="tags">
+                    <span className="tag2">React Native</span>
+                    <span className="tag2">TypeScript</span>
+                    <span className="tag2">Team project</span>
+                  </div>
+                </div>
+              </article>
+            </>
+          ) : null}
+
+          {visible.length > 0 ? (
+            <>
+              <div className="grp">
+                <h4>Web &amp; personal projects</h4>
+                <p>Built and shared publicly on GitHub</p>
+              </div>
+              <div className="grid3">
+                {lead.map((project) => (
+                  <SmallCard key={project.num} project={project} />
+                ))}
+              </div>
+              {tail.length > 0 ? (
+                <div className="last2">
+                  {tail.map((project) => (
+                    <SmallCard key={project.num} project={project} />
+                  ))}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }
 
-function Device({ project, priority }: { project: Project; priority: boolean }) {
-  const laptop = project.frame === "laptop";
-  const screen = <Screen project={project} priority={priority} />;
-
+function WorkedOn() {
   return (
-    <div className="device-stack">
-      <div className={laptop ? "device device-laptop" : "device device-phone"}>
-        <div className="device-screen">
-          {screen}
-          {laptop ? null : <span className="phone-gloss" aria-hidden="true" />}
+    <div className="what">
+      <small>What I worked on</small>
+      <ul>
+        <li>Front-end development in React Native &amp; TypeScript</li>
+        <li>Building app screens and UI components</li>
+        <li>Working as part of a team</li>
+      </ul>
+    </div>
+  );
+}
+
+function SmallCard({ project }: { project: SmallProject }) {
+  return (
+    <a className="card2 pc reveal" href={project.href} target="_blank" rel="noreferrer">
+      <div className="im">
+        <img src={project.image} alt="" />
+      </div>
+      <div className="bd">
+        <div className="lab">
+          <span className="num">{project.num}</span>
+          <span className="k">{project.k}</span>
         </div>
-        {laptop ? <div className="device-base" aria-hidden="true" /> : null}
-      </div>
-      {laptop ? <div className="device-reflect" aria-hidden="true">
-        <div className="device device-laptop">
-          <div className="device-screen">
-            <Screen project={project} priority={false} />
-          </div>
-          <div className="device-base" aria-hidden="true" />
+        <h3>{project.title}</h3>
+        <p>{project.text}</p>
+        <div className="tags">
+          {project.tags.map((tag) => (
+            <span className="tag2" key={tag}>
+              {tag}
+            </span>
+          ))}
         </div>
-      </div> : null}
-    </div>
-  );
-}
-
-function Screen({ project, priority }: { project: Project; priority: boolean }) {
-  if (project.mock === "chat") return <ChatMock />;
-  if (project.mock === "store") return <StoreMock />;
-  if (project.panel === "api") return <ApiPanel />;
-
-  const src = images[project.id];
-  if (!src) return null;
-  return (
-    <img
-      src={src}
-      alt={alts[project.id] ?? ""}
-      width={1400}
-      height={875}
-      loading={priority ? "eager" : "lazy"}
-      decoding="async"
-    />
-  );
-}
-
-function ChatMock() {
-  return (
-    <div className="chat-app" aria-hidden="true">
-      <header>
-        <span className="chat-avatar" />
-        <span>
-          <strong>AI Assistant</strong>
-          <em>Online</em>
-        </span>
-        <i className="online-dot" />
-      </header>
-      <div className="chat-thread">
-        <p className="bubble ai">Hello. How can I help today?</p>
-        <p className="bubble me">Plan a calm evening.</p>
-        <p className="bubble ai">A short walk, then dinner at eight.</p>
-        <p className="typing" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </p>
       </div>
-      <div className="chat-bar">
-        <span>Message</span>
-        <b>↑</b>
-      </div>
-    </div>
+    </a>
   );
 }
 
-function StoreMock() {
-  const items = [
-    ["Blush", "120"],
-    ["Pearl", "86"],
-    ["Ink", "140"],
-    ["Rose", "98"],
-  ];
+function LockIcon() {
   return (
-    <div className="shop-app" aria-hidden="true">
-      <header>
-        <strong>Collection</strong>
-        <span>♡</span>
-      </header>
-      <div className="shop-search">Search</div>
-      <div className="shop-chips">
-        <span>New</span>
-        <span>Coats</span>
-        <span>Dresses</span>
-      </div>
-      <div className="shop-grid">
-        {items.map(([tone, price]) => (
-          <article key={tone}>
-            <i data-tone={tone} />
-            <p>{tone}</p>
-            <small>{price}</small>
-            <span>♡</span>
-          </article>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ApiPanel() {
-  return (
-    <div className="api-screen" aria-hidden="true">
-      <div className="api-route">
-        <b>GET</b> /api/products/
-      </div>
-      <p>200 OK</p>
-      <pre>{`{
-  "products": [
-    { "name": "Linen coat", "price": "240.00" },
-    { "name": "Silk dress", "price": "180.00" }
-  ]
-}`}</pre>
-    </div>
-  );
-}
-
-function Badges({ project }: { project: Project }) {
-  if (!project.badges?.length) return null;
-  return (
-    <ul className="badge-row" aria-label="Project notes">
-      {project.badges.map((badge) => (
-        <li key={badge}>{badge}</li>
-      ))}
-    </ul>
-  );
-}
-
-function Tags({ project }: { project: Project }) {
-  return (
-    <ul className="tag-list" aria-label={`${project.title} technologies`}>
-      {project.tags.map((tag) => {
-        const icon = tagIcons[tag];
-        return (
-          <li key={tag}>
-            {icon ? <BrandIcon icon={icon} size={14} /> : null}
-            {tag}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function ProjectLink({ project }: { project: Project }) {
-  if (!project.href || !project.linkLabel) return null;
-  return (
-    <div className="stage-links">
-      <a className="text-link" href={project.href} target="_blank" rel="noopener noreferrer">
-        {project.linkLabel}
-        {project.linkLabel === "GitHub" ? (
-          <BrandIcon icon={brands.github} size={14} />
-        ) : (
-          <ArrowUpRight className="ui-icon" size={14} strokeWidth={1.5} aria-hidden="true" />
-        )}
-        <span className="sr-only"> (opens in a new tab)</span>
-      </a>
-      {project.secondHref && project.secondLabel ? (
-        <a className="text-link" href={project.secondHref} target="_blank" rel="noopener noreferrer">
-          {project.secondLabel}
-          {project.secondLabel === "GitHub" ? (
-            <BrandIcon icon={brands.github} size={14} />
-          ) : (
-            <ArrowUpRight className="ui-icon" size={14} strokeWidth={1.5} aria-hidden="true" />
-          )}
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      ) : null}
-    </div>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 018 0v3" />
+    </svg>
   );
 }
